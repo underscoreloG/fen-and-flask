@@ -43,10 +43,30 @@ The user picked "Shop progression" after playing v0.2.1: things to spend coins o
 
 **Fun gate for M2**: "Do the catalog, the helpers and the orders make you want to keep playing until the shop is complete?"
 
+### M3 lantern light: the art milestone (build this next; look approved 2026-12-29)
+
+The user asked for "nice graphisms, 2d/pixel art kinda style" and approved the look in `art/out/shop_lit.png` (sheet: `art/out/compare.png`). That picture is the target every M3 job is judged against. The look and its rules are in `specs/design.md`, section "Look v2".
+
+M3 changes how the game looks and nothing else: no rule, number, layout, collision box, key or save field changes. Releases:
+- WP12 (no release): `npm run shot`, a screenshot harness in the repo, so workers can see their output.
+- WP13 (v0.4.0): light and atmosphere passes on the current sprites: a multiply light layer, additive glows, ambient particles, a vignette.
+- WP14 (v0.4.1): the art pipeline (Pillow scripts in `art/`, PNG frames in `public/art/`, loaded over the code-drawn sprites by name) and the shop interior.
+- WP15 (v0.4.2): characters: player, customers, mudlet, toads, bubbles.
+- WP16 (v0.4.3): the outdoor marsh: ground, water, nodes, garden, hut.
+- WP17 (v0.4.4): icons, HUD, panels, title screen.
+
+Tool choice (settled 2026-12-29): Pillow. A test drew one sprite with pixel-mcp and with Pillow and the files were byte-identical; Pillow builds whole sheets from one script. Python and Pillow are needed only to rebuild art; `npm run verify`, the build and CI never run Python, because the built PNG files are committed.
+
+Two switches stay for good: `?light=0` (no light pass) and `?art=0` (code-drawn sprites only).
+
+**Look gates** (the user answers): after WP13 "Does the lit shop in the real game match the target, and does it run smoothly on your PC?"; after WP15 "Are the characters good enough, or should they come from an image generator?"; after WP17 "Is this the look you wanted?".
+
+Fallback decided in advance: if the WP15 gate says no, characters become a `user:<image generator>` job (prompt pack by a worker, images made by the user in their own account, import and palette remap by a worker). Nothing else in M3 depends on that choice.
+
 ### Later (one line each, do not build)
-- M3 candidates: more plots and biomes with new ingredients and potions, more creatures, an unlock tree earned by doing.
-- Art pass: real art swap (pixel-mcp or Pillow, to be compared on one screen first), music.
-- M4: touch controls, save export/import.
+- M4 candidates: more plots and biomes with new ingredients and potions, more creatures, an unlock tree earned by doing, a late-game coin sink.
+- Sound: a warm indoor ambience instead of the marsh frogs inside the shop (user, 2026-11-13, "not now"); music.
+- M5: touch controls, save export/import.
 
 ### Out of scope (do not build)
 Energy or stamina, seasons, weather, NPC dialogue or relationships, quests, dungeons, bosses, thieves, decoration, multiplayer, cloud saves, inventory limits, selling raw ingredients, watering.
@@ -62,6 +82,8 @@ Verified on npm 2026-11-12. No `^`, no dependency outside this table without a C
 | vite | 8.3.8 | dev server and build |
 | vitest | 5.1.0 | unit and headless tests |
 | @types/node | 24.19.2 | types for scripts and for tests that read files |
+
+Art tooling, outside npm and outside the build (M3): Python 3.12 with `pillow==13.0.0` in a git-ignored `art/.venv`. Only `npm run art` uses it.
 
 Decisions and why:
 - Browser, not Godot: playable from anywhere by URL, and the brain can run and assert the game in the browser pane.
@@ -103,7 +125,12 @@ src/
   save/save.ts         localStorage
   debug/debug.ts       window.__game, query params
 scripts/check-boundaries.mjs
+scripts/shot.mjs, scripts/shot/   screenshot harness (WP12)
+art/                   art sources (Python), references, previews (M3)
+public/art/            built PNG frames, committed (WP14 on)
 ```
+
+M3 additions under `src/`: `data/lighting.ts` (light numbers), `render/lightPlan.ts` (pure: state -> lights), `render/light.ts` (the light layer), `render/ambient.ts` (motes, steam, fireflies), `render/sprites/art.ts` (PNG frames over code sprites).
 
 Per frame: `input` builds a `Frame { moveX, moveY, swing, interact, commands[] }` -> an accumulator calls `step(state, frame)` at a fixed **60 Hz** (max 5 steps per render frame) -> `render` draws from `state` and plays fx and audio from the returned events. While a UI panel is open the sim is paused (no `step` calls), except while the stall is open for business, which is a core mode of its own.
 
@@ -141,6 +168,8 @@ Debug surface (active in dev or with `?debug=1`): `window.__game = { state, step
 | `?nosave=1` | never read or write localStorage |
 | `?autoplay=1` | the bot plays |
 | `?speed=N` | multiplies the ticks run per render frame by N (debug only, max 32; the 5-step cap scales with it) |
+| `?light=0` | M3: no light pass (the old evening tint shows instead). Works without `?debug=1` |
+| `?art=0` | M3: ignore `public/art/`, draw the code sprites. Works without `?debug=1` |
 
 ## 6. Work packages
 
@@ -160,10 +189,20 @@ Size M: waves of one, in order, so there is never a second writer. The Owns colu
 | WP09 | Customer types and the daily order (v0.3.2) | WP08 | `src/core/orders.ts`, `src/render/ui/orderPanel.ts` | opus high | subagent |
 | WP10 | Play feedback 1: stop a job, unhappy customers do not buy (v0.3.3) | WP09 | see `specs/wp/WP10-feedback-1.md` | opus high | subagent |
 | WP11 | Play feedback 2: swap the sides of the counter (v0.3.4) | WP10 | see `specs/wp/WP11-counter-sides.md` | opus high | subagent |
+| WP12 | Look loop: screenshot harness (no release) | WP11 | `scripts/shot.mjs`, `scripts/shot/**`, `art/shots/.gitkeep` | opus high | subagent |
+| WP13 | Light and atmosphere (v0.4.0) | WP12 | `src/data/lighting.ts`, `src/render/{lightPlan,light,ambient}.ts` | opus high | subagent |
+| WP14 | Art pipeline and the shop interior (v0.4.1) | WP13 | `art/{build.py,requirements.txt,README.md,palette.json}`, `art/lib/**`, `art/sprites/interior.py`, `scripts/{export-palette,art}.mjs`, `public/art/**`, `src/render/sprites/art.ts` | opus high | subagent |
+| WP15 | Characters (v0.4.2) | WP14 | `art/sprites/characters.py` | opus high | subagent |
+| WP16 | Outdoor marsh (v0.4.3) | WP15 | `art/sprites/outdoor.py` | opus high | subagent |
+| WP17 | Icons, HUD, panels, title (v0.4.4) | WP16 | `art/sprites/ui.py`, `public/art/title_bg.png` | opus high | subagent |
+
+M3 WPs may also edit `art/build.py` (to register their sprite module) and the files under `scripts/shot/scenarios/` (to add measurements), and they rebuild `public/art/**`.
 
 ## 7. Gates
 
 Workers never start a dev server or run browser checks: the "Browser" lines in the WP files are run by the brain after the merge, and workers report them as "not run".
+
+From WP12 on there is one exception: workers run `npm run shot` (headless, its own port, cleans up after itself) and open the PNG files it writes. Looking at your own output is part of the job in M3. The dev server on port 5345 and the browser pane stay the brain's.
 
 After every WP the brain runs: `npm run verify` on `main`; the game in the browser pane with `?debug=1&skipTitle=1&nosave=1&seed=1`, no console errors, and the WP's state assertions through `window.__game`.
 
@@ -185,6 +224,8 @@ After every WP the brain runs: `npm run verify` on `main`; the game in the brows
 | Frame rate | 60 fps at 1920x1080 on the user's PC | user at the fun gate |
 | Build size | `dist` JS under 1.8 MB uncompressed | script in `verify` |
 | Boot | title screen within 2 s on localhost | browser pane |
+| Light pass (M3) | `__game.fps()` at least 55 in the lit shop, visible browser pane, after 5 s | brain at the WP13 gate, user at the look gate |
+| Art files (M3) | everything under `public/art/` under 400 KB in total | Vitest |
 
 ## 10. Ship
 
@@ -214,3 +255,4 @@ Workaround used meanwhile: <or "blocked">
 | `specs/content.md` | every rule and number: world layout, items, nodes, creature, garden, stations, stall, economy |
 | `specs/wp/WPxx-*.md` | one self-contained spec per work package |
 | `specs/STATUS.md` | the brain's ledger (workers do not need it) |
+| `art/out/shop_lit.png`, `art/out/compare.png`, `art/style_target.py` | the M3 look target and the script that drew it |

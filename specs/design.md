@@ -107,3 +107,61 @@ Hit: target squashes 2 frames, 3-5 leaf or chip particles, 1 px screen shake for
 Real open-license recordings, CC0 only, never synthesized. The brain lists each source and file for the user and downloads nothing before the user says yes. Files go to `public/audio/` as `.ogg`, each under 150 KB (the ambience loop under 400 KB), with `public/audio/CREDITS.md` naming every source and its license.
 
 Ids: `swing`, `hit_plant`, `hit_wood`, `squish`, `pickup`, `grind`, `bubble`, `potion_done`, `coin`, `refuse`, `bell`, `hurt`, `sleep`, `ui_move`, `ui_confirm`, plus one quiet `marsh_ambience` loop. Default volume 0.6. No music in M1.
+
+## Look v2 (M3, approved 2026-12-29)
+
+Target picture: `art/out/shop_lit.png` (drawn by `art/style_target.py`; `art/out/compare.png` shows it next to v0.3.4). Where this section disagrees with "Look" above, this section wins from WP13 on. The code-drawn sprites stay in the repo as the fallback (`?art=0`) and keep their own tests.
+
+### What makes the look
+1. **Light does most of the work.** A dim ambient colour multiplies the whole scene; light sources add back warm pools; hot spots get a small additive glow. Flat scenes read as cheap, lit ones as cosy.
+2. **Light is banded, not smooth.** Falloff is cut into 6 steps with a 4x4 ordered dither between steps, so light looks like pixel art too.
+3. **Materials have ramps.** Each material (wood, stone, plaster, leaf, cloth) uses 3 to 5 steps of one ramp: a dark edge, a mid tone, a light top edge. No single-colour fills larger than 6x6 px except floors.
+4. **Outlines are warm and dark** (`outline`, not `ink`) on characters and on things you can use; the ground and walls have none.
+5. **The floor is quiet, the walls are busy.** Floors: long planks or flagstones with sparse grain. Walls: shelves with jars, herbs, lanterns, windows.
+6. **Every stocked table shows its goods**, every flame flickers, every brew steams.
+
+Readability rules 1, 2, 4 and 5 above still hold. Rule 3 becomes: creatures are the only plum **characters**; plum may appear on goods and cloth.
+
+### Light model
+- Per area and phase there is one ambient colour and a list of lights `{ x, y, radius, colour token, intensity, flicker }` (numbers in `src/data/lighting.ts`).
+- The light layer is one 480x270 render texture over the game scene and under the HUD: filled with the ambient colour, each light stamped into it additively, then drawn with multiply blend. Sum above white clamps at white.
+- Outdoors by day there is no light layer at all: the day look is the unlit art.
+- Things that must stay readable sit above the light layer: reaction bubbles, patience bars, station bars, stock pips.
+- No occlusion: light passes through walls. Accepted for M3.
+
+### Palette v2
+The 25 tokens above stay as they are. M3 adds the tokens below to `src/data/palette.ts` (WP13 adds the eight light tokens, WP14 the rest). Art files may use only palette colours; the art build fails on any other colour.
+
+| Ramp | Tokens and hex, dark to light |
+|---|---|
+| outline | `outline` #241a22, `walltop` #15121a |
+| wood | `wood0` #241715, `wood1` #3d2620, `wood2` #5a3a28, (`wood` #7a5230), `wood4` #9a6b3a, `wood5` #b98a4c, `wood6` #d9b06a, `wood7` #f0d595 |
+| floor | `floor1` #6b4428, `floor2` #86592f, `floor3` #8f6238, `floor4` #9a6c40, `floor5` #a27444 |
+| stone | `stone0` #1c2029, `stone1` #2a303c, `stone2` #3b4352, `stone3` #515a6a, `stone4` #6d7686, `stone5` #8f97a3 |
+| plaster | `plaster0` #5c4a3c, `plaster1` #7d6850, `plaster2` #a08a66, `plaster3` #bfa87c, `plaster4` #d8c69a |
+| leaf | `leaf0` #1e3328, `leaf1` #2f5137, (`moss`, `grass`, `grasslight`), `leaf5` #c2dd7a |
+| teal | `teal0` #16303a, `teal1` #22484f, (`water`, `waterlight`, `mint`, `glow`), `glowhot` #d2fff6 |
+| red | `red0` #4a1f2b, `red1` #7a2e3a, `red2` #a8403f, (`heart`) |
+| fire | `clay` #b5532c, (`ember`, `emberhot`), `flame` #fff3c4 |
+| plum | `plum0` #3a2440, `plum1` #5e3a62, (`plum`, `plumlight`) |
+| skin and bone | `skin` #e8b88a, `skinshade` #c4875e, `boneshade` #cdbfa0, (`bone`) |
+| night | `night0` #141a33, `night1` #202a52, (`night`), `night3` #6a7fc0 |
+| coin | `coinshade` #b8892e, (`coin`) |
+| light colours | `lightwarm` #ffb861, `lightfire` #ff8033, `lightmoon` #6b8ff2, `lightsun` #ffedb8, `lightglow` #4df2e6 |
+| ambient colours | `ambnight` #8585b3 (shop, evening), `ambdusk` #9e94c7 (outdoors, evening), `ambshop` #d1cccc (shop, day) |
+
+### Art pipeline
+- Sources: Python scripts under `art/` that draw each frame with Pillow, from pixel arrays and small drawing helpers. `art/style_target.py` is the study the look came from; its drawing functions are the starting point for the real sprites.
+- Output, committed: `public/art/atlas.png` + `public/art/atlas.json` (frame name -> x, y, w, h), and whole-screen pictures as their own files (`public/art/shop_bg.png`, later `title_bg.png`).
+- A frame in `atlas.json` **replaces the code sprite of the same name** when the game boots. It must have the same width and height as that code sprite, so no render code moves. The bone highlight variant (`<name>_hl`) is generated at boot from the PNG's own pixels.
+- Frames that have no code sprite of the same name are new sprites and need render code that draws them; each WP lists the new names it may add.
+
+### Asset list (M3)
+
+| WP | Family | Frames (names and sizes come from the code sprites) | Source file |
+|---|---|---|---|
+| WP14 | shop background | `shop_bg` 352x192 (new, its own PNG) | `art/sprites/interior.py` |
+| WP14 | shop furniture | `shelf`, `counter`, `order_board`, `sign_open`, `sign_closed`, `cot`, `rug`, `doormat`, `hearth_glow`, `mortar`, `mortar_stone`, `cauldron_0`, `cauldron_1`, `cauldron_idle`, `crate`, `catalog`, `till_flash` | `art/sprites/interior.py` |
+| WP15 | characters | `player_*` (12), `customer_*` (24), `face_*` (4), `mudlet_0`, `mudlet_1`, `toad_*` (10), `bubble_*` (5), `react_*` (4) | `art/sprites/characters.py` |
+| WP16 | outdoors | the 15 ground tiles, `node_*` (5), `bed_*` (7), `hut`, `hut_board`, `hut_lantern`, `signpost` | `art/sprites/outdoor.py` |
+| WP17 | icons and UI | `icon_*` (13), `heart`, `heart_empty`, `coin`, `clock_dial`, `particle`, `particle_l`; new: `panel_9` 24x24, `title_logo`, `title_bg` 480x270 (its own PNG) | `art/sprites/ui.py` |

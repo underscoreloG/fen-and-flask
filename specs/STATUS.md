@@ -1,6 +1,6 @@
 # Fen & Flask (working title) - status
-Phase: 5 (M2 built and shipped, waiting on the fun gate)   Size: M   Milestone: M2 shop progression   Updated: 2026-11-13
-Next action: v0.3.4 shipped. Wait for the user's play feedback (does the swapped counter match what they meant; prices and pace). Backlog: warm indoor ambience (ask before downloading), late-game coin sink, M3 real art.
+Phase: 3 (M3 planned: specs written, plan review running, then the user's approval)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-29
+Next action: fold in the plan review (specs/REVIEW-2026-12-29.md), show the user the WP table, get approval, then dispatch WP12 (worktree ../fen-and-flask-wt/wp12, branch wp/12-look-loop). Backlog: warm indoor ambience (ask before downloading), late-game coin sink.
 
 Idea: a cozy top-down pixel game where you run a potion stall at the edge of a marsh: gather, brew, sell at your own prices, sleep, buy more land.
 
@@ -18,10 +18,22 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 - 2026-11-12 Ship: public repo underscoreloG/fen-and-flask + GitHub Pages; first push only after the M1 gate passes (user approved this).
 - 2026-11-12 Stack: phaser 3.90.0 (precedent pin, not 4.x), typescript 7.0.2, vite 8.3.8, vitest 5.1.0, port 5345.
 - 2026-11-12 Brain defaults not asked (open to veto at spec approval): first price = 70% of true value so pricing is discovered; only potions are sold; save is per browser; no watering.
+- 2026-12-29 Next milestone chosen by the user: art ("I would like nice graphisms, 2d/pixel art kinda style"). The three reels they sent as the how are 3D and Godot content; only the idea of stacked render passes carries over.
+- 2026-12-29 Look approved by the user ("Yes, plan the art") on art/out/compare.png: target = art/out/shop_lit.png, drawn by art/style_target.py.
+- 2026-12-29 Art tool: Pillow (pixel-mcp gave a byte-identical sprite in the earlier test and needs one call per rectangle). Python is art-only; built PNGs are committed.
+- 2026-12-29 M3 order: look loop, light on current sprites, pipeline + interior, characters, outdoors, UI. Light first because it gives most of the gain and ships before any sprite is redrawn.
+- 2026-12-29 PNG frames replace code sprites by name and size at boot; code sprites stay as the ?art=0 fallback. M3 changes no rule, layout or save field; v0.4.x loads v0.3.x saves.
+- 2026-12-29 Decided in advance: if the user says no at the WP15 gate, characters come from an image generator in the user's own account (prompt pack and import by workers).
 
 ## Work packages
 | WP | Status | Dispatch | Model | Agent/session id | Branch | Notes |
 |---|---|---|---|---|---|---|
+| WP17 Icons, HUD, panels, title (v0.4.4) | todo | subagent | opus high | | | |
+| WP16 Outdoor marsh (v0.4.3) | todo | subagent | opus high | | | |
+| WP15 Characters (v0.4.2) | todo | subagent | opus high | | | look gate after it: keep or switch to generated characters |
+| WP14 Art pipeline + shop interior (v0.4.1) | todo | subagent | opus high | | | worker creates art/.venv (pip install pillow==13.0.0) |
+| WP13 Light and atmosphere (v0.4.0) | todo | subagent | opus high | | | look gate after it: matches the target, fps on the user's PC |
+| WP12 Look loop: npm run shot (no release) | todo | subagent | opus high | | | |
 | WP00 Foundation | merged | subagent | opus high | | wp/00-foundation | verify green (35 tests), browser: x 88 -> 178, no console error. CCRs accepted: clearLatches(latch), input/session.ts holds the loop |
 | WP01 Gathering and combat | merged | subagent | opus high | | wp/01-gathering | verify green (60 tests); browser: 19 nodes, 2 mudlets, swing breaks a reedclump and the reed lands in inventory, no console error. CCR accepted: pickup.landTime 0.3 s |
 | WP02 Day, sleep, garden, save | merged | subagent | opus high | | wp/02-day-garden | verify green (87 tests). Browser: title renders, evening tint and clock show, sleep confirm panel opens and pauses the sim, no console error. Gate closed 2026-11-13 with real key presses: C at the door then YES gives day 2; C on a bed opens the picker and plants mint (garden bed1 mint:1, mint 2 -> 1) |
@@ -39,6 +51,8 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 | Task | When | Model | Effort |
 |---|---|---|---|
 | Plan reviewer + recheck | Phase 3 | opus | max |
+| Render pipeline survey (read-only) | M3 planning 2026-12-29 | sonnet | medium |
+| M3 plan reviewer + recheck | M3 planning 2026-12-29 | opus | xhigh (user rule: adversarial review = opus xhigh) |
 
 ## Open
 - Plan review 2026-11-12: 4 blockers, 15 rework, 5 nits, all fixed (specs/REVIEW-2026-11-12.md). Recheck dispatched in parallel with WP00 (deviation from the skill order, to save about 30 minutes; findings go to the running worker by message).
@@ -71,3 +85,8 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 - 2026-11-13 WP10 merged and gated (v0.3.3). Browser gate: a 3-tonic brew stopped after the first potion gave back 2 mint paste and 2 reed, no bogwood, confirm on the job row stops nothing; tonic priced 17 (value 14): a traveller grumbled and left empty, a haggler refused, couriers bought. Worker notes kept: about 25% of reactions are now walk-outs; the bot judges reactions as a traveller in a low mood to keep selling (with the rule change alone late units fell to 9.8-11.6, under the floor of 12); some evenings one item gets lookers and no sale after a trend day. The shop feels thinner by design of the user request; income ratio with order pay 2.34 / 1.87 / 1.71.
 - 2026-11-13 The user answered "Yes, swap sides" to "Customers already queue south of the counter: do you want you and them swapped?". WP11: player rings up from (3,9) facing up, customers queue on (3,7) and (4,7). Brain note: their first wording ("npc should be south to the cashier and not north") reads the other way round; the explicit answer wins, and the result is described to them in plain words so a misread shows.
 - 2026-11-13 WP11 merged and gated (v0.3.4). Browser gate: RING UP from (3,9) facing up, nothing targeted from the old side, customers queue on (3,7) facing down with their bubble visible, 6 sales rung up, 69 coins. Rule added by the worker (CCR applied to specs/content.md): the counter is not a target from across its footprint. Known: the player's head covers part of the till while ringing up, so the till flash is mostly hidden; seed 3 income ratio with order pay is 1.55, thin against the 1.5 floor; a 0.3.3 save cannot hold a queued customer (saves happen in the morning), so the old-spot case is theoretical.
+- 2026-12-29 M3 planning facts (survey agent, checked against the code): all 186 sprites are frames of one boot-time canvas texture 'atlas' (156 base + 30 _hl); no blend mode, render texture or post effect is used yet; evening tint is a UIScene ember rectangle; particles are hand-rolled; check-size counts dist JS only; Phaser 3.90 MULTIPLY = [DST_COLOR, ONE_MINUS_SRC_ALPHA], ADD = [ONE, DST_ALPHA].
+- 2026-12-29 The brain's headless Edge harness (scratchpad cdp.cjs) is gone with the old temp folder. WP12 rebuilds it inside the repo as npm run shot, with the leftover-process rules written into its spec. From WP12 on, M3 workers run it and look at their own output.
+- 2026-12-29 Art study is merged on main (art/style_target.py, art/out, art/ref). The study invented decor on walkable tiles (barrels, plant, sacks, logs) and a candle on the counter; WP14 forbids floor decor and keeps wall decor where BACK_WALL puts it. The study clipped lights per room; the game does not (accepted).
+- 2026-12-29 Not verified until WP13 runs: that a multiply RenderTexture with additive stamps behaves in Phaser 3.90 WebGL as the blend functions suggest, that headless Edge gives WebGL (flags are the WP12 worker's to find), and the frame rate with the pass on.
+- 2026-12-29 Pillow 13.0.0 exists only in ../pixel-mcp-test/scripts/venv (used for the study); the default Python has none. WP14 creates art/.venv.
