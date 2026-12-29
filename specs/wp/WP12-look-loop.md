@@ -92,7 +92,7 @@ Output:
 - [ ] `npm run shot -- nosuch` -> exit 1 and the list of scenario names.
 - [ ] Abort test 1: throw inside a scenario on purpose -> exit 1, no process matches the run's profile path, the profile folder is gone.
 - [ ] Abort test 2: start a run and kill its node process from outside while the browser is up. Then start a normal run: its sweep removes the orphaned browser and folder, and the run ends with `leftover headless processes: 0`. State how you checked both (the commands and their output).
-- [ ] In `shop-evening`, `measures` holds `snap(0, 0, 480, 270)` and `snap(0, 0, 8, 8)`: three numbers between 0 and 255 each, and the corner is darker than the whole frame.
+- [ ] In `shop-evening`, `measures` holds `snap(0, 0, 480, 270)` and `snap(0, 200, 8, 8)` (the dark surround left of the room): three numbers between 0 and 255 each, and the surround patch is darker than the whole frame.
 - [ ] You opened at least `shop-evening.png` and `world-day.png` with your image reader and the picture shows the staged scene. Say what you saw.
 
 ## Allowed deferrals

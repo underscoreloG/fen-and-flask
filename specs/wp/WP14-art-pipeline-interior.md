@@ -27,11 +27,11 @@ Owns (creates): `art/build.py`, `art/requirements.txt`, `art/README.md`, `art/pa
 - `art/lib/`: palette loading by token name, the drawing helpers (copied from `R`, `spr` and the plank, flagstone and wall functions of `art/style_target.py`), the atlas packer, the preview composer with the study's light maths.
 - `art/sprites/interior.py`: one function per frame or frame group, plus `EXPECTED`, the list of frame names this module must produce. `art/build.py` imports each module under `art/sprites/` that is listed in it and collects `{ name: Image }`.
 - Build outputs: `public/art/atlas.png` (frames packed with 1 px padding, width at most 512), `public/art/atlas.json` (`{ "frames": { "<name>": { "x": 0, "y": 0, "w": 16, "h": 16 } } }`, keys sorted), `public/art/shop_bg.png` (352x192).
-- Build checks, each a hard failure: every pixel's alpha is 0 or 255; every opaque pixel's colour is in `art/palette.json`; no two frames share a name; each module produces exactly the names in its `EXPECTED` (a missing or an extra frame fails, so a forgotten frame cannot hide behind its code sprite); building twice gives identical bytes (no timestamps, seeded randomness only).
+- Build checks, each a hard failure: every pixel's alpha is 0 or 255; every opaque pixel's colour is in `art/palette.json`; no two frames share a name; each module produces exactly the atlas frame names in its `EXPECTED` (a missing or an extra frame fails, so a forgotten frame cannot hide behind its code sprite; whole-screen pictures such as `shop_bg` are returned separately, are not in `EXPECTED` and are not counted in the printed frame count); building twice gives identical bytes (no timestamps, seeded randomness only).
 - Previews for your own eyes, git-ignored under `art/out/preview/`: `interior_sheet.png` (every frame of this WP at 4x on a mid-grey background, labelled) and `shop_mock.png` (the room composed from `shop_bg` and the furniture frames at the game's positions, with the study's light pass applied, at 3x). Previews are exempt from the palette check.
 
 ### Game side
-- `src/render/sprites/art.ts`:
+- `src/render/sprites/art.ts` (Vitest imports it under Node, where a runtime `import Phaser` throws: use `import type` for Phaser types, or keep `highlightPixels` in a Phaser-free file that `art.ts` re-exports):
   - `loadArt(scene, enabled)`: called from BootScene `preload`. When enabled it queues `art/atlas.png` under the key `art_atlas`, `art/atlas.json` under `art_frames` and `art/shop_bg.png` under `shop_bg`, with the same base-URL rule as the audio and `?v=<APP_VERSION>` appended to each URL (a browser must never pair a new JSON with a cached old PNG after a release). When not enabled it queues nothing. A missing file must not stop the boot: the game then runs on code sprites.
   - `artFrames(scene, enabled)`: the usable frames, or none when art is off or either atlas file failed to load.
   - `highlightPixels(rgba, w, h)`: pure. Returns a copy in which every opaque pixel that touches a transparent pixel or the frame edge (4-neighbourhood) is recoloured `bone`.
@@ -85,7 +85,7 @@ Everything under `public/art/` stays under 400 KB in total.
 - [ ] `shelfIcons.test.ts`: counts 0, 1, 2, 3 and 5 give 0, 1, 2, 3 and 3 entries with the offsets above.
 - [ ] `export-palette` round trip: `art/palette.json` has exactly the tokens and values of `palette.ts` (a Vitest test reads both).
 - [ ] `npm run shot -- shop-evening` -> ok; `npm run shot -- shop-evening --param art=0` -> ok and it shows the old sprites; `npm run shot -- shop-day` -> ok. `consoleErrors` empty in all three.
-- [ ] In `shop-evening` with the new art: the WP13 measurements A, B and C still hold, lit against `--param light=0`.
+- [ ] In `shop-evening` with the new art: the WP13 measurements A, B, C and D still hold, with the baselines WP13 names (A, B and D against `shop-evening --param light=0`, C against `shop-day --param light=0`).
 - [ ] Look loop, at least three rounds: open `art/out/preview/shop_mock.png` and `art/shots/shop-evening.png` next to `art/out/shop_lit.png`. Report what matches and what does not, and what you changed between rounds. Say whether each lantern's light sits on its drawn lantern and the till lamp on the till.
 - [ ] Browser (brain, after merge): the shop by day and in the evening, interact with every station and the counter, highlight outlines show on the targets, `?art=0` falls back.
 

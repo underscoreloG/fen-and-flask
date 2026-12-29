@@ -3,7 +3,7 @@
 Goal: the player, the four customer types, the mudlet, the toads and the bubbles are redrawn in the "Look v2" style, as PNG frames that replace the code sprites by name.
 Read first: SPEC.md (sections 2 "M3", 6, 7), `specs/design.md` section "Look v2", `art/out/shop_lit.png` (open it), `art/README.md`, `art/lib/`, `art/sprites/interior.py` (how a sprite module is written), `src/render/sprites/{player,stall,gathering,toads,catalog,format}.ts` (the code sprites: sizes, poses, which colours tell the types apart), `src/render/sprites/sprites.test.ts` (the content rules).
 Depends on: WP14 (the pipeline: `npm run art`, frames replace code sprites of the same name and size, `_hl` is generated).
-Owns (creates): `art/sprites/characters.py`. Edits: `art/build.py` (register the module), rebuilt `public/art/atlas.png` and `atlas.json`, `scripts/shot/scenarios/*.mjs` if a scenario needs a character on screen, `package.json` and `package-lock.json` (version 0.4.2), `CHANGELOG.md`. No file under `src/` changes. Anything else needs a CCR.
+Owns (creates): `art/sprites/characters.py`. Edits: `art/lib/**` (helpers this family needs), `art/build.py` (register the module and add this WP's checks), rebuilt `public/art/atlas.png` and `atlas.json`, `scripts/shot/scenarios/*.mjs` if a scenario needs a character on screen, `package.json` and `package-lock.json` (version 0.4.2), `CHANGELOG.md`. No file under `src/` changes. Anything else needs a CCR.
 
 Setup: `art/.venv` is git-ignored, so a fresh worktree has none. Create it as `art/README.md` says (it installs `pillow==13.0.0` and nothing else), or set `ART_PYTHON` to an interpreter that already has that package.
 

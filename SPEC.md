@@ -130,7 +130,7 @@ art/                   art sources (Python), references, previews (M3)
 public/art/            built PNG frames, committed (WP14 on)
 ```
 
-M3 additions under `src/`: `data/lighting.ts` (light numbers), `render/lightPlan.ts` (pure: state -> lights), `render/light.ts` (the light layer), `render/ambient.ts` (motes, steam, fireflies), `render/sprites/art.ts` (PNG frames over code sprites).
+M3 additions under `src/`: `data/lighting.ts` (light numbers), `render/lightPlan.ts` (pure: state -> lights), `render/light.ts` (the light layer), `render/ambient.ts` (motes, steam, fireflies), `render/sprites/art.ts` (PNG frames over code sprites), `render/shelfIcons.ts` (pure: how many icons a table shows and where).
 
 Per frame: `input` builds a `Frame { moveX, moveY, swing, interact, commands[] }` -> an accumulator calls `step(state, frame)` at a fixed **60 Hz** (max 5 steps per render frame) -> `render` draws from `state` and plays fx and audio from the returned events. While a UI panel is open the sim is paused (no `step` calls), except while the stall is open for business, which is a core mode of its own.
 
@@ -143,7 +143,7 @@ Input delivery rules (a render frame runs 0 to 5 ticks, so nothing may be lost o
 Hard boundary rules, checked by `scripts/check-boundaries.mjs`:
 1. `src/core/**` and `src/data/**` import nothing from `phaser`, `render`, `input`, `audio`, `save`, `debug`, and never use `window`, `document`, `Math.random`, `Date` or `performance`.
 2. Nothing outside `src/core/**` mutates `GameState`. UI changes state only through `Command`s in a frame.
-3. No tunable number literal in `src/core/**` or `src/render/**`: numbers come from `data/tuning.ts` or `data/content.ts`.
+3. No tunable number literal in `src/core/**` or `src/render/**`: numbers come from `data/tuning.ts`, `data/content.ts` or, for the M3 light pass, `data/lighting.ts`.
 4. No color literal outside `data/palette.ts`.
 
 Rule 1 is checked by script (imports and forbidden globals). Rules 2-4 are checked in review.
@@ -158,7 +158,7 @@ Rule 1 is checked by script (imports and forbidden globals). Rules 2-4 are check
 - Tests live next to code as `*.test.ts`. Core logic is tested headless; never test through Phaser.
 - Version comes from `package.json`, injected with Vite `define`, shown on the title and pause screens.
 
-Debug surface (active in dev or with `?debug=1`): `window.__game = { state, step(n), cmd(command), give(itemId, n), setPhase(p), bot(on), frames(n), version }` (`frames(n)` runs n render frames by hand, for hidden or throttled tabs).
+Debug surface (active in dev or with `?debug=1`): `window.__game = { state, step(n), cmd(command), give(itemId, n), setPhase(p), bot(on), frames(n), version }` (`frames(n)` runs n render frames by hand, for hidden or throttled tabs). WP12 adds `renderer`, `fps()`, `ready()` and `snap(x, y, w, h)`.
 
 | Query param | Effect |
 |---|---|

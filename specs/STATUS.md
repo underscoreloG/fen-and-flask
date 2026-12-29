@@ -1,6 +1,6 @@
 # Fen & Flask (working title) - status
-Phase: 3 (M3 planned: specs written, plan review running, then the user's approval)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-29
-Next action: fold in the plan review (specs/REVIEW-2026-12-29.md), show the user the WP table, get approval, then dispatch WP12 (worktree ../fen-and-flask-wt/wp12, branch wp/12-look-loop). Backlog: warm indoor ambience (ask before downloading), late-game coin sink.
+Phase: 3 (M3 planned and reviewed twice; waiting for the user's approval of the plan)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-29
+Next action: get the user's approval of the M3 plan, then dispatch WP12 (worktree ../fen-and-flask-wt/wp12, branch wp/12-look-loop). At the WP13 merge the brain updates the save sentence in specs/content.md. Backlog: warm indoor ambience (ask before downloading), late-game coin sink.
 
 Idea: a cozy top-down pixel game where you run a potion stall at the edge of a marsh: gather, brew, sell at your own prices, sleep, buy more land.
 
@@ -90,3 +90,5 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 - 2026-12-29 Art study is merged on main (art/style_target.py, art/out, art/ref). The study invented decor on walkable tiles (barrels, plant, sacks, logs) and a candle on the counter; WP14 forbids floor decor and keeps wall decor where BACK_WALL puts it. The study clipped lights per room; the game does not (accepted).
 - 2026-12-29 Not verified until WP13 runs: that a multiply RenderTexture with additive stamps behaves in Phaser 3.90 WebGL as the blend functions suggest, that headless Edge gives WebGL (flags are the WP12 worker's to find), and the frame rate with the pass on.
 - 2026-12-29 Pillow 13.0.0 exists only in ../pixel-mcp-test/scripts/venv (used for the study); the default Python has none. WP14 creates art/.venv.
+- 2026-12-29 M3 plan review (specs/REVIEW-2026-12-29.md): first pass 4 blockers + 24 rework, all fixed; recheck confirmed 27 of 28 fixes and found 1 blocker + 5 rework, fixed with the reviewer's own numbers. Main catches: additive stamps need an opaque ambient drawn first inside beginDraw/endDraw and a blend reset after; version and palette-count test pins; harness cleanup after a killed run; title_bg exempt from the palette check.
+- 2026-12-29 The art study worktree and branch art/style-target are removed (merged on main).

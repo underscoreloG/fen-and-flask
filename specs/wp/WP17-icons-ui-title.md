@@ -1,9 +1,9 @@
 # WP17 - Icons, HUD, panels, title (v0.4.4)
 
 Goal: the last code-drawn pieces match the look: item icons, HUD symbols, a drawn panel frame, and a title screen with a logo over a picture of the marsh at dusk.
-Read first: SPEC.md (sections 2 "M3", 6, 7), `specs/design.md` ("Look v2", "Screens", "Font", "Clutter budget"), `art/README.md`, `art/lib/`, `art/sprites/{interior,outdoor}.py`, `src/render/sprites/icons.ts`, `src/render/ui/confirm.ts` (`panelBox`, `UI_DEPTH`, the row cursor), `src/render/ui/shelfPanel.ts` and `src/render/ui/toast.ts` (callers of `panelBox`), `src/render/ui/hud.ts`, `src/render/scenes/TitleScene.ts`, `src/render/sprites/art.ts`.
+Read first: SPEC.md (sections 2 "M3", 6, 7), `specs/design.md` ("Look v2", "Screens", "Font", "Clutter budget"), `art/README.md`, `art/lib/`, `art/sprites/{interior,outdoor}.py`, `src/render/sprites/icons.ts`, `src/render/ui/confirm.ts` (`panelBox`, `UI_DEPTH`, the row cursor), `src/render/ui/shelfPanel.ts`, `src/render/ui/toast.ts` and `src/render/ui/notebook.ts` (callers of `panelBox`; find any other with grep), `src/render/ui/hud.ts`, `src/render/scenes/TitleScene.ts`, `src/render/sprites/art.ts`.
 Depends on: WP16 (the title picture reuses the outdoor art), WP14 (pipeline).
-Owns (creates): `art/sprites/ui.py`, `public/art/title_bg.png`. Edits as far as this feature needs: `art/build.py`, rebuilt `public/art/atlas.png` and `atlas.json`, `src/render/sprites/art.ts` and `art.test.ts` (load `title_bg`, allow the new names), `src/render/ui/confirm.ts` (`panelBox`), `src/render/scenes/TitleScene.ts`, `src/data/tuning.ts` (the logo's position only), `scripts/shot/scenarios/*.mjs`, `package.json` and `package-lock.json` (version 0.4.4), `CHANGELOG.md`. Anything else needs a CCR.
+Owns (creates): `art/sprites/ui.py`, `public/art/title_bg.png`. Edits as far as this feature needs: `art/lib/**`, `art/build.py`, rebuilt `public/art/atlas.png` and `atlas.json`, `src/render/sprites/art.ts` and `art.test.ts` (load `title_bg`, allow the new names), `src/render/ui/confirm.ts` (`panelBox`), `src/render/scenes/TitleScene.ts`, `src/data/tuning.ts` (the logo's position, the panel frame's corner size 8 and minimum box size 16), `scripts/shot/scenarios/*.mjs`, `package.json` and `package-lock.json` (version 0.4.4), `CHANGELOG.md`. Anything else needs a CCR.
 
 Setup: `art/.venv` is git-ignored, so a fresh worktree has none. Create it as `art/README.md` says (it installs `pillow==13.0.0` and nothing else), or set `ART_PYTHON` to an interpreter that already has that package.
 
@@ -24,7 +24,7 @@ New frames (the explicit list `art.test.ts` allows). With the 19 above they are 
 | `panel_9` | 24x24 | `panelBox`: a nine-slice frame with 8 px corners |
 | `title_logo` | at most 200x48 | TitleScene, in place of the scaled "FEN & FLASK" text |
 
-New file: `public/art/title_bg.png`, 480x270, the TitleScene background, loaded under the key `title_bg` the way `shop_bg` is.
+New file: `public/art/title_bg.png`, 480x270, the TitleScene background, loaded under the key `title_bg` the way `shop_bg` is. Like `shop_bg` it is a whole-screen picture: not in `EXPECTED`, not counted in the printed frame count.
 
 ## Rules
 
@@ -32,7 +32,7 @@ New file: `public/art/title_bg.png`, 480x270, the TitleScene background, loaded 
 - `particle` and `particle_l` stay plain light squares: the game tints them.
 - Panel frame:
   - `panel_9` keeps the `panel` token as its centre colour, so text contrast does not change. Its side rims are 1 px wide (the row cursor of list panels is drawn from `x0 + 1` to `x0 + w - 1` and must not cover the rim); top and bottom rims may be 2 px; lighter wood on the top and left, darker on the bottom and right, a 1 px stud in each corner.
-  - `panelBox` draws the frame with a Phaser NineSlice inside the same rectangle, at the same depth, when all of these hold: the `panel_9` frame exists, the renderer is WebGL (NineSlice draws nothing on Canvas), and the box is at least 16 px wide and 16 px tall (NineSlice cannot be smaller than its corners; a one-line toast is 14 px tall). Otherwise it draws exactly what it draws today.
+  - `panelBox` draws the frame with a Phaser NineSlice inside the same rectangle, at the same depth, when all of these hold: the `panel_9` frame exists (test with the atlas texture's `has('panel_9')`; asking for a missing frame returns the whole atlas), the renderer is WebGL (NineSlice draws nothing on Canvas), and the box is at least 16 px wide and 16 px tall (NineSlice cannot be smaller than its corners; a one-line toast is 14 px tall). Otherwise it draws exactly what it draws today.
   - `panelBox` returns a Graphics today. Check what each caller does with the result and keep every caller working; change no file outside this WP's edit list (if a caller needs a change you cannot make, raise a CCR).
   - The HUD bar draws its own box in `hud.ts` and stays as it is.
   - Open every panel in a screenshot and check that no cursor, text or icon touches the rim. If a cursor reaches the top or bottom rim, make those rims 1 px too.
