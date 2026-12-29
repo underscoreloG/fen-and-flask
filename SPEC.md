@@ -83,7 +83,7 @@ Verified on npm 2026-11-12. No `^`, no dependency outside this table without a C
 | vitest | 5.1.0 | unit and headless tests |
 | @types/node | 24.19.2 | types for scripts and for tests that read files |
 
-Art tooling, outside npm and outside the build (M3): Python 3.12 with `pillow==13.0.0` in a git-ignored `art/.venv`. Only `npm run art` uses it.
+Art tooling, outside npm and outside the build (M3): Python 3.12 with `pillow==13.0.0` in a git-ignored `art/.venv`. Only `npm run art` uses it (`ART_PYTHON` may point it at another interpreter that has the package). Each worktree needs its own venv or that variable.
 
 Decisions and why:
 - Browser, not Godot: playable from anywhere by URL, and the brain can run and assert the game in the browser pane.
@@ -191,7 +191,7 @@ Size M: waves of one, in order, so there is never a second writer. The Owns colu
 | WP11 | Play feedback 2: swap the sides of the counter (v0.3.4) | WP10 | see `specs/wp/WP11-counter-sides.md` | opus high | subagent |
 | WP12 | Look loop: screenshot harness (no release) | WP11 | `scripts/shot.mjs`, `scripts/shot/**`, `art/shots/.gitkeep` | opus high | subagent |
 | WP13 | Light and atmosphere (v0.4.0) | WP12 | `src/data/lighting.ts`, `src/render/{lightPlan,light,ambient}.ts` | opus high | subagent |
-| WP14 | Art pipeline and the shop interior (v0.4.1) | WP13 | `art/{build.py,requirements.txt,README.md,palette.json}`, `art/lib/**`, `art/sprites/interior.py`, `scripts/{export-palette,art}.mjs`, `public/art/**`, `src/render/sprites/art.ts` | opus high | subagent |
+| WP14 | Art pipeline and the shop interior (v0.4.1) | WP13 | `art/{build.py,requirements.txt,README.md,palette.json}`, `art/lib/**`, `art/sprites/interior.py`, `scripts/{export-palette,art}.mjs`, `public/art/**`, `src/render/sprites/art.ts`, `src/render/shelfIcons.ts` | opus high | subagent |
 | WP15 | Characters (v0.4.2) | WP14 | `art/sprites/characters.py` | opus high | subagent |
 | WP16 | Outdoor marsh (v0.4.3) | WP15 | `art/sprites/outdoor.py` | opus high | subagent |
 | WP17 | Icons, HUD, panels, title (v0.4.4) | WP16 | `art/sprites/ui.py`, `public/art/title_bg.png` | opus high | subagent |

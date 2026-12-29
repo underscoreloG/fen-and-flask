@@ -124,13 +124,13 @@ Readability rules 1, 2, 4 and 5 above still hold. Rule 3 becomes: creatures are 
 
 ### Light model
 - Per area and phase there is one ambient colour and a list of lights `{ x, y, radius, colour token, intensity, flicker }` (numbers in `src/data/lighting.ts`).
-- The light layer is one 480x270 render texture over the game scene and under the HUD: filled with the ambient colour, each light stamped into it additively, then drawn with multiply blend. Sum above white clamps at white.
+- The light layer is one 480x270 render texture over the game scene and under the HUD: an opaque ambient colour with each light added on top, drawn with multiply blend. Sum above white clamps at white. The exact draw recipe is in `specs/wp/WP13-light.md`.
 - Outdoors by day there is no light layer at all: the day look is the unlit art.
-- Things that must stay readable sit above the light layer: reaction bubbles, patience bars, station bars, stock pips.
+- Things that must stay readable sit above the light layer: reaction bubbles, the wait bubble with its patience bar and item icon, station bars. Stock pips stay sorted with their table, under the light.
 - No occlusion: light passes through walls. Accepted for M3.
 
 ### Palette v2
-The 25 tokens above stay as they are. M3 adds the tokens below to `src/data/palette.ts` (WP13 adds the eight light tokens, WP14 the rest). Art files may use only palette colours; the art build fails on any other colour.
+The 25 tokens above stay as they are. M3 adds the tokens below to `src/data/palette.ts` (WP13 adds the eight light tokens, WP14 the rest). Art files may use only palette colours; the art build fails on any other colour. One exception: `title_bg` (WP17) is a baked lit picture and is exempt. Token counts in `palette.ts`: 25 today, 33 after WP13, 78 after WP14.
 
 | Ramp | Tokens and hex, dark to light |
 |---|---|
@@ -158,10 +158,12 @@ The 25 tokens above stay as they are. M3 adds the tokens below to `src/data/pale
 
 ### Asset list (M3)
 
+Of the 156 base code sprites, 128 are redrawn (17 + 61 + 31 + 19). The other 28 stay code-drawn: the 24 floor, wall, partition and threshold tiles (`shop_bg` replaces them on screen; they remain the `?art=0` fallback) and the four `shadow_*` frames.
+
 | WP | Family | Frames (names and sizes come from the code sprites) | Source file |
 |---|---|---|---|
 | WP14 | shop background | `shop_bg` 352x192 (new, its own PNG) | `art/sprites/interior.py` |
 | WP14 | shop furniture | `shelf`, `counter`, `order_board`, `sign_open`, `sign_closed`, `cot`, `rug`, `doormat`, `hearth_glow`, `mortar`, `mortar_stone`, `cauldron_0`, `cauldron_1`, `cauldron_idle`, `crate`, `catalog`, `till_flash` | `art/sprites/interior.py` |
 | WP15 | characters | `player_*` (12), `customer_*` (24), `face_*` (4), `mudlet_0`, `mudlet_1`, `toad_*` (10), `bubble_*` (5), `react_*` (4) | `art/sprites/characters.py` |
 | WP16 | outdoors | the 15 ground tiles, `node_*` (5), `bed_*` (7), `hut`, `hut_board`, `hut_lantern`, `signpost` | `art/sprites/outdoor.py` |
-| WP17 | icons and UI | `icon_*` (13), `heart`, `heart_empty`, `coin`, `clock_dial`, `particle`, `particle_l`; new: `panel_9` 24x24, `title_logo`, `title_bg` 480x270 (its own PNG) | `art/sprites/ui.py` |
+| WP17 | icons and UI | `icon_*` (13), `heart`, `heart_empty`, `coin`, `clock_dial`, `particle`, `particle_l`; new: `panel_9` 24x24, `title_logo`, `title_bg` 480x270 (its own PNG, exempt from the palette check) | `art/sprites/ui.py` |

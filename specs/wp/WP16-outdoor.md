@@ -3,11 +3,13 @@
 Goal: the marsh outside is redrawn in the "Look v2" style: ground, water, shores, gathering nodes, garden beds, the hut and the signpost, as PNG frames that replace the code sprites by name, and the outdoor evening is tuned.
 Read first: SPEC.md (sections 2 "M3", 6, 7), `specs/design.md` (the whole file: the first "Look" section holds the outdoor mood and the readability rules; "Look v2" holds the style), `art/out/shop_lit.png` (open it: the outdoors must feel like the same game), `art/README.md`, `art/lib/`, `art/sprites/interior.py`, `src/render/sprites/{tiles,gathering,structures,catalog}.ts`, `src/render/scenes/GameScene.ts` (`drawGround`, `shoreFrame`, the frame lists `GRASS_FRAMES` and `ROAD_FRAMES`), `src/data/lighting.ts`, `src/render/lightPlan.ts`.
 Depends on: WP15 (characters are final, so the ground is judged with them on it), WP14 (pipeline), WP13 (light pass).
-Owns (creates): `art/sprites/outdoor.py`. Edits: `art/build.py` (register the module), rebuilt `public/art/atlas.png` and `atlas.json`, `src/data/lighting.ts` (outdoor numbers only), `scripts/shot/scenarios/*.mjs`, `package.json` (version 0.4.3), `CHANGELOG.md`. Anything else needs a CCR.
+Owns (creates): `art/sprites/outdoor.py`. Edits: `art/build.py` (register the module), rebuilt `public/art/atlas.png` and `atlas.json`, `src/data/lighting.ts` (outdoor numbers only), `src/render/lightPlan.test.ts` (the tests that pin those numbers), `scripts/shot/scenarios/*.mjs`, `package.json` and `package-lock.json` (version 0.4.3), `CHANGELOG.md`. Anything else needs a CCR.
+
+Setup: `art/.venv` is git-ignored, so a fresh worktree has none. Create it as `art/README.md` says (it installs `pillow==13.0.0` and nothing else), or set `ART_PYTHON` to an interpreter that already has that package.
 
 ## What to draw
 
-Same names and sizes as the code sprites. Count: 31 frames.
+Same names and sizes as the code sprites. Count: 31 frames; these names are this module's `EXPECTED`, so the build fails if one is missing.
 
 | Group | Frames | Size |
 |---|---|---|
@@ -22,7 +24,7 @@ Same names and sizes as the code sprites. Count: 31 frames.
 
 - Tiles repeat: every ground and water tile must tile with itself and with its variants on all four sides with no visible seam or grid. Check it on a 12x8 preview field built with the game's own variant weights (`GRASS_FRAMES`: `grass_0` five times in ten, `grass_1` twice, `grass_2` three times).
 - The ground is quiet and has no outline: a base tone, sparse tufts and a few darker blades. `grass_1` and `grass_2` add variety (a flower, a tuft, a puddle edge), never a strong shape that shows the grid.
-- Water: `water_0` and `water_1` are two frames of the same ripples, shifted; deep tones from the teal ramp, a few `waterlight` glints. Shore and bank tiles show where land ends: a lit lip on top edges, a dark bank on front edges.
+- Water: `water_0` and `water_1` are two frames of the same ripples, shifted; deep tones from the teal ramp, a few `waterlight` glints. Shore and bank tiles show where land ends: a lit lip on top edges, a dark bank on front edges. The 8 shore and bank tiles are overlays drawn on top of the animated water tile: keep clear every pixel where water must show, as the code sprites do (an opaque shore tile would freeze the water under it).
 - Nodes read as things to hit: the `outline` token around them, a clear silhouette per type, and the colour that tells the ingredient (mint green, glowcap teal with `glowhot` caps, reed straw, stump wood, emberplant orange). Their `_hl` variant is generated, so keep a shape whose outer ring can turn `bone`.
 - Garden beds: `bed_empty` is tilled soil; `sprout` and `ready` differ at a glance per crop; `ready` shows the ingredient's colour.
 - Hut: the same footprint, door position and silhouette idea as the code sprite (the door tile and the lantern position are used by the game and by the light plan). `hut_board` is the hut with the signboard, `hut_lantern` the hut with the signboard and the lantern sign. Thatch from the straw tones, timber from the wood ramp, a warm window.
@@ -41,7 +43,7 @@ After the art is in, look at `world-evening` and adjust only the outdoor entries
 
 - [ ] `npm run verify` -> green.
 - [ ] `npm run art` -> exit 0; `npm run art -- --check` -> exit 0.
-- [ ] `art.test.ts` passes: all 31 frames match their code sprite's size.
+- [ ] `npm run art` prints 109 frames (78 + 31), and `art.test.ts` passes: every frame matches its code sprite's size.
 - [ ] A seam check in `art/build.py`: for each of `grass_0`, `grass_1`, `grass_2`, `road_0`, `road_1`, `water_0`, `water_1`, no pixel of the `outline`, `ink` or `walltop` tokens lies on the tile's outer ring (a dark pixel on the ring draws the grid).
 - [ ] `npm run shot -- world-day` and `npm run shot -- world-evening` -> ok, `consoleErrors` empty; the WP13 `world-day` and `world-evening` measurements still hold.
 - [ ] Look loop, at least three rounds: open `outdoor_field.png`, `outdoor_field_dusk.png` and both screenshots. Report whether the grid shows, whether nodes stand out from the ground at the game's size, whether the water reads as water, and what you changed between rounds.
@@ -53,4 +55,4 @@ None.
 
 ## Out of scope
 
-New tile kinds or variants (they need render code), animated grass, weather, a day-to-evening transition, plot fog styling, any change under `src/` other than `src/data/lighting.ts` and its test.
+New tile kinds or variants (they need render code), animated grass, weather, a day-to-evening transition, plot fog styling, any change under `src/` other than `src/data/lighting.ts` and `src/render/lightPlan.test.ts`.
