@@ -1,6 +1,6 @@
 # Fen & Flask (working title) - status
-Phase: 3 (M3 planned and reviewed twice; waiting for the user's approval of the plan)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-29
-Next action: get the user's approval of the M3 plan, then dispatch WP12 (worktree ../fen-and-flask-wt/wp12, branch wp/12-look-loop). At the WP13 merge the brain updates the save sentence in specs/content.md. Backlog: warm indoor ambience (ask before downloading), late-game coin sink.
+Phase: 4 (M3 build: WP12 running)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-31
+Next action: verify and merge WP12 (worktree ../fen-and-flask-wt/wp12, branch wp/12-look-loop), then dispatch WP13. At the WP13 merge the brain updates the save sentence in specs/content.md. Stop for the user's look gate after WP13 ships as v0.4.0.
 
 Idea: a cozy top-down pixel game where you run a potion stall at the edge of a marsh: gather, brew, sell at your own prices, sleep, buy more land.
 
@@ -24,6 +24,7 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 - 2026-12-29 M3 order: look loop, light on current sprites, pipeline + interior, characters, outdoors, UI. Light first because it gives most of the gain and ships before any sprite is redrawn.
 - 2026-12-29 PNG frames replace code sprites by name and size at boot; code sprites stay as the ?art=0 fallback. M3 changes no rule, layout or save field; v0.4.x loads v0.3.x saves.
 - 2026-12-29 Decided in advance: if the user says no at the WP15 gate, characters come from an image generator in the user's own account (prompt pack and import by workers).
+- 2026-12-31 The user approved the M3 plan ("Approve, build it"). All six WPs run as subagents.
 
 ## Work packages
 | WP | Status | Dispatch | Model | Agent/session id | Branch | Notes |
@@ -33,7 +34,7 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 | WP15 Characters (v0.4.2) | todo | subagent | opus high | | | look gate after it: keep or switch to generated characters |
 | WP14 Art pipeline + shop interior (v0.4.1) | todo | subagent | opus high | | | worker creates art/.venv (pip install pillow==13.0.0) |
 | WP13 Light and atmosphere (v0.4.0) | todo | subagent | opus high | | | look gate after it: matches the target, fps on the user's PC |
-| WP12 Look loop: npm run shot (no release) | todo | subagent | opus high | | | |
+| WP12 Look loop: npm run shot (no release) | running | subagent | opus high | | wp/12-look-loop | |
 | WP00 Foundation | merged | subagent | opus high | | wp/00-foundation | verify green (35 tests), browser: x 88 -> 178, no console error. CCRs accepted: clearLatches(latch), input/session.ts holds the loop |
 | WP01 Gathering and combat | merged | subagent | opus high | | wp/01-gathering | verify green (60 tests); browser: 19 nodes, 2 mudlets, swing breaks a reedclump and the reed lands in inventory, no console error. CCR accepted: pickup.landTime 0.3 s |
 | WP02 Day, sleep, garden, save | merged | subagent | opus high | | wp/02-day-garden | verify green (87 tests). Browser: title renders, evening tint and clock show, sleep confirm panel opens and pauses the sim, no console error. Gate closed 2026-11-13 with real key presses: C at the door then YES gives day 2; C on a bed opens the picker and plants mint (garden bed1 mint:1, mint 2 -> 1) |
