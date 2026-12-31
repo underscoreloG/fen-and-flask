@@ -116,8 +116,8 @@ def easel(im, slate):
 
 @family.frame('sign_open', 16, 24)
 def sign_open(im):
-    """A flask of light on a green slate: open."""
-    easel(im, 'water')
+    """A bright board with a full flask: open. Pale against the dark one, also in dim light."""
+    easel(im, 'plaster4')
     spr(im, 4, 3, [
         '..bbbb..',
         '...bb...',
@@ -126,9 +126,9 @@ def sign_open(im):
         '.bmhmmb.',
         '.bmmmmb.',
         '..bbbb..',
-    ], {'b': 'bone', 'm': 'emberhot', 'h': 'flame'})
-    rect(im, 4, 11, 8, 1, 'emberhot')
-    rect(im, 5, 12, 6, 1, 'bone')
+    ], {'b': 'teal1', 'm': 'ember', 'h': 'emberhot'})
+    rect(im, 4, 11, 8, 1, 'red2')
+    rect(im, 5, 13, 6, 1, 'plaster1')
     outline(im)
 
 
@@ -334,9 +334,11 @@ def doormat(im):
     for y in range(5, 12):
         for x in range(2 + y % 2, 14, 2):
             px(im, 'sand', (x, y))
-    rect(im, 3, 6, 10, 5, 'wood4')
+    rect(im, 3, 6, 10, 5, 'wood2')
     rect(im, 4, 7, 8, 3, 'wood5')
-    rect(im, 1, 12, 14, 1, 'wood')
+    rect(im, 1, 12, 14, 1, 'wood2')
+    rect(im, 1, 4, 1, 9, 'wood2')
+    rect(im, 14, 4, 1, 9, 'wood2')
 
 
 @family.frame('hearth_glow', 48, 24)
@@ -453,7 +455,7 @@ def page(im, x):
     px(im, 'heart', (x + 8, 6))
 
 
-FLOOR_RAMP = ('floor5', 'floor4', 'floor3', 'floor2', 'floor1', 'wood2', 'wood1')
+FLOOR_RAMP = ('floor5', 'floor4', 'floor3', 'floor2', 'floor1')
 STONE_RAMP = ('stone4', 'stone3', 'stone2', 'stone1', 'stone0')
 
 
@@ -483,7 +485,7 @@ def shop_bg(im):
     rect(im, 0, 0, 352, 192, 'walltop')
     planks(im, rnd, 16, 32, 224, 176)
     flagstones(im, rnd, 240, 32, 336, 176)
-    wall_plaster(im, rnd, 16, 224, posts=(16, 62, 190, 220))
+    wall_plaster(im, rnd, 16, 224, posts=(16, 62, 190))
     wall_stone(im, rnd, 240, 336)
 
     # Shade under the back wall and along the left wall of each room.

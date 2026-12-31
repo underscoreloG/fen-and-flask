@@ -35,6 +35,8 @@ def flagstones(im, rnd, x0, y0, x1, y1):
         x = x0 - rnd.randint(0, 10)
         while x < x1:
             width = rnd.choice((14, 18, 22, 26))
+            if x1 - (x + width) < 6:
+                width = x1 - x  # no sliver at the end of a row
             xa, xb, yb = max(x + 1, x0), min(x + width, x1), min(y + height, y1)
             x += width
             if xb - xa < 3 or yb - y < 3:
