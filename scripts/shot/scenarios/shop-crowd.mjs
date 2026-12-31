@@ -19,7 +19,7 @@ export const scenario = {
       const base = { path: [], shelf: 0, personal: 1, t: 0, item: 'tonic', price: 12, reaction: null, holding: false, spot: -1, waited: -1 };
       const types = ['traveller', 'courier', 'haggler', 'herbalist'];
       const reactions = ['delighted', 'happy', 'grumbling', 'refuses'];
-      const looking = types.map((type, i) => ({ ...base, ...at(3 + i * 3, 5), type, facing: 'up', mode: 'look', shelf: i, reaction: reactions[i] }));
+      const looking = types.map((type, i) => ({ ...base, ...at([6, 9, 12, 13][i], 5), type, facing: 'up', mode: 'look', shelf: i, reaction: reactions[i] }));
       const waiting = types.map((type, i) => ({ ...base, ...at([3, 4, 8, 11][i], 7), type, facing: ['down', 'down', 'left', 'right'][i], mode: 'queued', holding: true, spot: i, waited: 0 }));
       const more = types.map((type, i) => ({ ...base, ...at([6, 7, 10, 12][i], 9), type, facing: ['right', 'left', 'down', 'down'][i], mode: 'queued', spot: i, waited: 0 }));
       shop.customersLeft = 0;
