@@ -1,6 +1,6 @@
 # Fen & Flask (working title) - status
-Phase: 4 (M3 build: WP14 running)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-31
-Next action: verify and merge WP14 (worktree ../fen-and-flask-wt/wp14, branch wp/14-art-interior), gate, ship v0.4.1, then dispatch WP15 and stop at look gate 2 (characters). Brain runs npm run art with ART_PYTHON set to ../pixel-mcp-test/scripts/venv/Scripts/python.exe (Pillow 13.0.0).
+Phase: 4 (M3 build: WP14 shipped as v0.4.1, WP15 running)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-31
+Next action: verify and merge WP15 (worktree ../fen-and-flask-wt/wp15, branch wp/15-characters), gate, ship v0.4.2, then stop at look gate 2 (characters). Brain runs npm run art with ART_PYTHON set to ../pixel-mcp-test/scripts/venv/Scripts/python.exe.
 
 Idea: a cozy top-down pixel game where you run a potion stall at the edge of a marsh: gather, brew, sell at your own prices, sleep, buy more land.
 
@@ -32,8 +32,8 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 |---|---|---|---|---|---|---|
 | WP17 Icons, HUD, panels, title (v0.4.4) | todo | subagent | opus high | | | |
 | WP16 Outdoor marsh (v0.4.3) | todo | subagent | opus high | | | |
-| WP15 Characters (v0.4.2) | todo | subagent | opus high | | | look gate after it: keep or switch to generated characters |
-| WP14 Art pipeline + shop interior (v0.4.1) | running | subagent | opus high | | wp/14-art-interior | worker creates art/.venv (pip install pillow==13.0.0) |
+| WP15 Characters (v0.4.2) | running | subagent | opus high | | wp/15-characters | look gate after it: keep or switch to generated characters |
+| WP14 Art pipeline + shop interior (v0.4.1) | merged 891bbf2, shipped v0.4.1 | subagent | opus high | | wp/14-art-interior | 316 tests; 17 frames + shop_bg, public/art 12.9 KB; A/B 1.93, C 0.90; 5 look rounds; picture art/ref/wp14_gate.png |
 | WP13 Light and atmosphere (v0.4.0) | merged 3fd4765, shipped v0.4.0 | subagent | opus high | | wp/13-light | 306 tests; A/B 1.85, C 0.89, D 13.6 vs 47.6; front lantern radius 102, day door 96 (tuned); headless real GPU about 141 fps lit and unlit |
 | WP12 Look loop: npm run shot (no release) | merged e0b3139 | subagent | opus high | | wp/12-look-loop | 6 scenes ok in WebGL on the real GPU with no extra flag, about 30 s for all, leftovers 0 |
 | WP00 Foundation | merged | subagent | opus high | | wp/00-foundation | verify green (35 tests), browser: x 88 -> 178, no console error. CCRs accepted: clearLatches(latch), input/session.ts holds the loop |
@@ -98,3 +98,4 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 - 2026-12-31 Question for the user at a gate: in another game they found the interaction prompt at the bottom of the screen "barely visible". Fen & Flask shows its hint ("C RING UP") at the bottom centre. Moving it onto the object is a layout change, outside M3 as planned; ask whether to add it to WP17.
 - 2026-12-31 WP13 gate by the brain: verify green (306), shot all ok with and without light, a 0.3.4 save loads through CONTINUE under 0.4.0 in the pane, no console error, ?light=0 shows the old evening tint. NOT done: fps in a visible window (the session was not open in a window); the headless run on the real GPU reads about 141 fps lit and unlit. No separate critic agent was run; the brain looked at the pictures (art/ref/wp13_gate.png).
 - 2026-12-31 What WP13 cannot fix (WP14): back room reads red-brown not blue stone, hearth_glow is a hard-edged ring under a brewing cauldron, windows look like day in the evening, lantern cores are more neutral than the target (multiply clamps at white).
+- 2026-12-31 WP14 notes: a family is a module with EXPECTED, family and previews(), listed in MODULES in art/build.py (how-to in art/README.md); new frame names also go in NEW_FRAMES in art.test.ts; after npm run art the first shot must build (dist/ holds a copy of the art); shop_bg uses one random seed, so editing planks or flagstones reshuffles later details. Day shop is darker than with the old art (whole room 70 vs 82) because of the near-black wall tops of the approved picture; lighten wall_top in art/lib/materials.py if the user finds the day too dark. Tables share one cloth colour (one shelf frame).
