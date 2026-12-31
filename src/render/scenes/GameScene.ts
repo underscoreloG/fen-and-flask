@@ -46,7 +46,7 @@ import { pump, type Session } from '../../input/session';
 // particles sit on top of everything, the interior (which lies below the world) included. The
 // light pass comes above that, and above it the bubbles and bars, which must stay readable.
 const TOP = (SHOP_TY + SHOP_H + 1) * TILE;
-const DEPTH = { water: -5, ground: -4, shore: -3, flat: -2, shadow: -1, fog: WORLD_H + 1, top: TOP, overlay: TOP + LIGHTING.depth.overlay };
+const DEPTH = { water: -5, ground: -4, shore: -3, flat: -2, shadow: -1, fog: WORLD_H + 1, top: TOP, overlay: TOP + LIGHTING.depth.overlay, overlayItem: TOP + LIGHTING.depth.overlayItem };
 
 const STRUCTURE_FRAME: Record<StructureKind, string> = {
   hut: 'hut',
@@ -603,14 +603,13 @@ export class GameScene extends Phaser.Scene {
       const head = bottom - v.img.height - V.bubbleLiftPx;
       // The look: the reaction pops up. Then the item rides over the head to the counter, where a
       // bone bubble shows it and a bar under it drains (ember in the last third).
-      // The item changes depth, and equal depths keep their last order: in the bubble it needs its own.
       if (c.mode === 'look' && c.reaction) {
         if (v.mode !== 'look') this.pop(v.bubble.setFrame(`bubble_${c.reaction}`));
         v.bubble.setVisible(true).setPosition(c.x, head);
         v.item.setVisible(false);
       } else if (c.holding && c.waited >= 0 && c.item) {
         v.bubble.setFrame('bubble_wait').setVisible(true).setScale(1).setPosition(c.x, head);
-        v.item.setFrame(`icon_${c.item}`).setVisible(true).setPosition(c.x, head - v.bubble.height + 1 + ICON).setDepth(DEPTH.overlay + 1);
+        v.item.setFrame(`icon_${c.item}`).setVisible(true).setPosition(c.x, head - v.bubble.height + 1 + ICON).setDepth(DEPTH.overlayItem);
         const left = Math.max(0, 1 - c.waited / patienceTicks(c.type));
         const w = v.bubble.width;
         const x = Math.round(c.x - w / 2);

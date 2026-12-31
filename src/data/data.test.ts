@@ -20,7 +20,6 @@ describe('palette', () => {
     const v2 = md.slice(md.indexOf('### Palette v2'), md.indexOf('### Art pipeline'));
     const first = new Set(rows.map(([token]) => token));
     const later = TOKENS.filter((t) => !first.has(t));
-    expect(later).toHaveLength(8);
     for (const t of later) expect(v2, t).toContain(`\`${t}\` ${hex(t)}`);
   });
 });

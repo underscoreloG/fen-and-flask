@@ -9,7 +9,7 @@ import { LIGHTING, type TrailDef } from '../data/lighting';
 import { PALETTE } from '../data/palette';
 import { TUNING } from '../data/tuning';
 import { shaftEdges, WHITE } from './light';
-import type { LightPlan, Shaft } from './lightPlan';
+import type { LightPlan } from './lightPlan';
 
 const CAULDRONS = STATION_KINDS.filter(isCauldron);
 const AT = LIGHTING.at;
@@ -21,21 +21,22 @@ function speck(scene: Phaser.Scene, depth: number, size: number): Phaser.GameObj
 }
 
 // The particles of one source. They take turns: each is born once per round, everyMs after the one
-// before it.
+// before it. spawn places a newborn at the source.
 class Trail {
   private readonly parts: { img: Phaser.GameObjects.Image; age: number }[];
   private readonly def: TrailDef;
+  private readonly spawn: (img: Phaser.GameObjects.Image) => void;
   private readonly roundMs: number;
   private running = false;
 
-  constructor(scene: Phaser.Scene, depth: number, def: TrailDef) {
+  constructor(scene: Phaser.Scene, depth: number, def: TrailDef, spawn: (img: Phaser.GameObjects.Image) => void) {
     this.def = def;
+    this.spawn = spawn;
     this.parts = Array.from({ length: Math.ceil(def.lifeMs / def.everyMs) }, () => ({ img: speck(scene, depth, def.size), age: 0 }));
     this.roundMs = this.parts.length * def.everyMs;
   }
 
-  // spawn places a particle at its source.
-  update(on: boolean, dtMs: number, tint: number, spawn: (img: Phaser.GameObjects.Image) => void): void {
+  update(on: boolean, dtMs: number, tint: number): void {
     if (!on) {
       if (this.running) for (const p of this.parts) p.img.setVisible(false);
       this.running = false;
@@ -51,7 +52,7 @@ class Trail {
       p.age += dtMs;
       const reborn = p.age >= this.roundMs;
       if (reborn) p.age %= this.roundMs;
-      if (reborn || (p.age >= 0 && (before < 0 || started))) spawn(p.img);
+      if (reborn || (p.age >= 0 && (before < 0 || started))) this.spawn(p.img);
       const t = p.age / lifeMs;
       p.img.setVisible(t >= 0 && t < 1);
       if (!p.img.visible) continue;
@@ -75,17 +76,26 @@ interface Firefly {
 export class Ambient {
   private readonly scene: Phaser.Scene;
   private readonly depth: number;
+  // One trail per shaft of the plan, made when the shop is first lit.
   private readonly motes: Trail[] = [];
   private readonly steam: Trail[];
   private readonly embers: Trail[];
   private readonly flies: Firefly[];
+  private plan: LightPlan | null = null;
+  private on = false;
   private flying = false;
 
   constructor(scene: Phaser.Scene, topDepth: number) {
     this.scene = scene;
     this.depth = topDepth + LIGHTING.depth.particles;
-    this.steam = CAULDRONS.map(() => new Trail(scene, this.depth, LIGHTING.steam));
-    this.embers = CAULDRONS.map(() => new Trail(scene, this.depth, LIGHTING.embers));
+    const { steam, embers } = LIGHTING;
+    const pots = CAULDRONS.map((kind) => STATION_STRUCTURES[kind]);
+    this.steam = pots.map(
+      (s) => new Trail(scene, this.depth, steam, (img) => img.setPosition(s.x + AT.cauldron.x - steam.size / 2 + rand(-steam.jitter, steam.jitter), s.y - steam.lift)),
+    );
+    this.embers = pots.map(
+      (s) => new Trail(scene, this.depth, embers, (img) => img.setPosition(s.x + AT.cauldron.x + rand(-embers.jitter, embers.jitter), s.y + AT.cauldron.y)),
+    );
     const { count, size, colour, blinkMs } = LIGHTING.fireflies;
     this.flies = Array.from({ length: count }, () => ({
       img: speck(scene, this.depth, size).setTint(PALETTE[colour]),
@@ -98,28 +108,26 @@ export class Ambient {
   }
 
   update(plan: LightPlan, state: GameState, dtMs: number): void {
+    // Once everything is hidden, a pass that is off has nothing to do.
+    if (!plan.on && !this.on) return;
+    this.on = plan.on;
+    this.plan = plan;
     const indoors = plan.on && state.player.area === 'shop';
-    while (this.motes.length < plan.shafts.length) this.motes.push(new Trail(this.scene, this.depth, LIGHTING.motes));
-    this.motes.forEach((trail, i) => {
+    for (let i = this.motes.length; i < plan.shafts.length; i++) this.motes.push(new Trail(this.scene, this.depth, LIGHTING.motes, (img) => this.inShaft(img, i)));
+    for (let i = 0; i < this.motes.length; i++) {
       const shaft = plan.shafts[i];
-      trail.update(shaft !== undefined, dtMs, PALETTE[shaft?.colour ?? 'lightsun'], (img) => this.inShaft(img, shaft!));
-    });
-    CAULDRONS.forEach((kind, i) => {
-      const brewing = indoors && state.stations[kind] !== null;
-      const s = STATION_STRUCTURES[kind];
-      const { steam, embers } = LIGHTING;
-      const x = s.x + AT.cauldron.x;
-      this.steam[i]!.update(brewing, dtMs, PALETTE[steam.colour], (img) => {
-        img.setPosition(x - steam.size / 2 + rand(-steam.jitter, steam.jitter), s.y - steam.lift);
-      });
-      this.embers[i]!.update(brewing, dtMs, PALETTE[embers.colour], (img) => {
-        img.setPosition(x + rand(-embers.jitter, embers.jitter), s.y + AT.cauldron.y);
-      });
-    });
+      this.motes[i]!.update(shaft !== undefined, dtMs, shaft ? PALETTE[shaft.colour] : 0);
+    }
+    for (let i = 0; i < CAULDRONS.length; i++) {
+      const brewing = indoors && state.stations[CAULDRONS[i]!] !== null;
+      this.steam[i]!.update(brewing, dtMs, PALETTE[LIGHTING.steam.colour]);
+      this.embers[i]!.update(brewing, dtMs, PALETTE[LIGHTING.embers.colour]);
+    }
     this.fly(plan.on && !indoors, state, dtMs);
   }
 
-  private inShaft(img: Phaser.GameObjects.Image, shaft: Shaft): void {
+  private inShaft(img: Phaser.GameObjects.Image, i: number): void {
+    const shaft = this.plan!.shafts[i]!;
     const py = rand(0, LIGHTING.shaft.h - 1);
     const [left, right] = shaftEdges(py);
     img.setPosition(shaft.x - LIGHTING.shaft.originX + rand(left, right), shaft.y + py);

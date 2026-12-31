@@ -38,13 +38,15 @@ const steam: TrailDef = { everyMs: 300, lifeMs: 1200, size: 2, alpha: 0.7, fade:
 const embers: TrailDef = { everyMs: 500, lifeMs: 800, size: 1, alpha: 1, fade: 'none', vx: 0, vy: -20 };
 
 export const LIGHTING = {
-  // Added to the highest depth of the game scene. Overlays (bubbles, bars) stay above the light.
-  depth: { layer: 10, vignette: 11, glow: 12, particles: 12, overlay: 13 },
+  // Added to the highest depth of the game scene. Overlays (bubbles, bars) stay above the light; the
+  // item in a wait bubble needs a depth of its own, because it is moved up from the carried depth and
+  // among equal depths it would stay behind the bubble.
+  depth: { layer: 10, vignette: 11, glow: 12, particles: 12, overlay: 13, overlayItem: 14 },
 
   ambient: { worldEvening: 'ambdusk', shopDay: 'ambshop', shopEvening: 'ambnight' },
 
   lights: {
-    lanternEvening: lamp(86, 'lightwarm', 0.7, true),
+    lanternEvening: lamp(102, 'lightwarm', 0.7, true),
     lanternDay: lamp(40, 'lightwarm', 0.25, true),
     backLanternEvening: lamp(60, 'lightwarm', 0.7, true),
     backLanternDay: lamp(40, 'lightwarm', 0.25, true),
