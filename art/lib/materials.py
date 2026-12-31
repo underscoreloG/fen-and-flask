@@ -12,15 +12,16 @@ def planks(im, rnd, x0, y0, x1, y1):
             x += length
             if xb <= xa:
                 continue
-            rect(im, xa, y, xb - xa, 8, rnd.choice(('floor3', 'floor3', 'floor3', 'floor2', 'floor4')))
+            rect(im, xa, y, xb - xa, 8, rnd.choice(('floor3', 'floor4', 'floor4', 'floor4', 'floor5')))
             for _ in range(rnd.randint(0, 2)):
                 gx = rnd.randint(xa, max(xa, xb - 6))
                 gw = min(rnd.randint(4, 10), xb - 1 - gx)
                 if gw > 0:
-                    rect(im, gx, y + rnd.randint(1, 5), gw, 1, rnd.choice(('floor2', 'floor5')))
+                    rect(im, gx, y + rnd.randint(1, 5), gw, 1, rnd.choice(('floor2', 'floor3', 'floor5')))
             rect(im, xa, y + 7, xb - xa, 1, 'floor1')
             if x <= x1:
-                rect(im, xb - 1, y, 1, 8, 'wood2')
+                rect(im, xb - 1, y, 1, 8, 'floor1')
+                px(im, 'wood2', (xb - 1, y + 7))
             if xb - xa > 6:
                 px(im, 'wood2', (xa + 1, y + 3))
 
@@ -38,7 +39,7 @@ def flagstones(im, rnd, x0, y0, x1, y1):
             x += width
             if xb - xa < 3 or yb - y < 3:
                 continue
-            fill = rnd.choice(('stone2', 'stone2', 'stone3', 'stone3'))
+            fill = rnd.choice(('stone2', 'stone3', 'stone3'))
             rect(im, xa, y + 1, xb - xa, yb - y - 1, fill)
             rect(im, xa, y + 1, xb - xa - 1, 1, 'stone3' if fill == 'stone2' else 'stone4')
             rect(im, xa, yb - 1, xb - xa, 1, 'stone1')
@@ -46,10 +47,11 @@ def flagstones(im, rnd, x0, y0, x1, y1):
                 mx = rnd.randint(xa, xb - 2)
                 px(im, 'leaf1', (mx, yb - 1))
                 px(im, 'moss', (mx + 1, yb - 1))
-            if rnd.random() < 0.3 and xb - xa > 8 and yb - y > 7:
-                cx, cy = rnd.randint(xa + 2, xb - 6), rnd.randint(y + 3, yb - 5)
-                rect(im, cx, cy, 2, 1, 'stone1')
-                rect(im, cx + 2, cy + 1, 2, 1, 'stone1')
+            if rnd.random() < 0.2 and xb - xa > 12 and yb - y > 7:
+                # A crack running in from the top edge.
+                cx, cy, step = rnd.randint(xa + 4, xb - 5), y + 2, rnd.choice((-1, 1))
+                for i in range(rnd.randint(3, 5)):
+                    px(im, 'stone1', (cx + step * (i // 2), cy + i))
         y += height
 
 
@@ -85,14 +87,16 @@ def wall_stone(im, rnd, x0, x1):
             xa, xb = max(x, x0), min(x + 12, x1)
             if xb - xa < 2:
                 continue
-            rect(im, xa, y, xb - xa, 5, rnd.choice(('stone2', 'stone2', 'stone3', 'stone1')))
+            rect(im, xa, y, xb - xa, 5, rnd.choice(('stone1', 'stone2', 'stone2')))
             rect(im, xa, y, xb - xa, 1, 'stone3')
 
 
 def wall_top(im, x, y0, y1):
     """A 16 px wide wall seen from above, dark, with a wooden edge on both sides."""
     rect(im, x, y0, 16, y1 - y0, 'walltop')
-    rect(im, x + 1, y0, 1, y1 - y0, 'wood1')
-    rect(im, x + 14, y0, 1, y1 - y0, 'wood1')
+    rect(im, x, y0, 2, y1 - y0, 'wood2')
+    rect(im, x + 14, y0, 2, y1 - y0, 'wood2')
+    rect(im, x + 2, y0, 1, y1 - y0, 'wood1')
+    rect(im, x + 13, y0, 1, y1 - y0, 'wood1')
     for y in range(y0 + 6, y1, 14):
-        rect(im, x + 2, y, 12, 1, 'wood0')
+        rect(im, x + 3, y, 10, 1, 'wood0')

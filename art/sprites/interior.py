@@ -30,23 +30,22 @@ STONE = {'0': 'stone0', '1': 'stone1', '2': 'stone2', '3': 'stone3', '4': 'stone
 @family.frame('shelf', 16, 16)
 def shelf(im):
     """Display table. The game draws goods over rows 0-3 and count pips over rows 8-9, on deep
-    tables also over rows 11-12: both sit on plain, mid dark wood, so bone and ink pips show."""
+    tables also over rows 11-12: the front stays mid dark there, so bone and ink pips both show."""
     rect(im, 1, 1, 14, 6, 'wood6')
     rect(im, 1, 1, 14, 1, 'wood7')
-    rect(im, 1, 4, 14, 1, 'wood5')
+    rect(im, 1, 5, 14, 1, 'wood7')
     rect(im, 1, 6, 14, 1, 'wood4')
     rect(im, 1, 7, 14, 1, 'wood1')
-    rect(im, 1, 8, 14, 3, 'wood')
-    rect(im, 3, 11, 10, 2, 'wood2')
+    rect(im, 1, 8, 14, 2, 'wood')
+    rect(im, 1, 10, 14, 1, 'wood2')
     for x in (1, 13):
-        rect(im, x, 11, 2, 4, 'wood')
+        rect(im, x, 11, 1, 4, 'wood')
         rect(im, x + 1, 11, 1, 4, 'wood2')
-    # A runner across the top, its end hanging down the front.
-    rect(im, 5, 1, 6, 10, 'red2')
-    rect(im, 5, 1, 6, 1, 'heart')
-    rect(im, 10, 2, 1, 9, 'red1')
-    rect(im, 5, 7, 6, 1, 'red1')
-    rect(im, 5, 11, 6, 1, 'red0')
+    # A cloth across the top, its end hanging down the front.
+    rect(im, 4, 1, 8, 10, 'red2')
+    rect(im, 4, 5, 8, 1, 'heart')
+    rect(im, 4, 7, 8, 1, 'red1')
+    rect(im, 4, 11, 8, 1, 'red1')
     outline(im)
 
 
@@ -117,8 +116,8 @@ def easel(im, slate):
 
 @family.frame('sign_open', 16, 24)
 def sign_open(im):
-    """A bright flask on the slate: open."""
-    easel(im, 'teal0')
+    """A flask of light on a green slate: open."""
+    easel(im, 'water')
     spr(im, 4, 3, [
         '..bbbb..',
         '...bb...',
@@ -127,9 +126,9 @@ def sign_open(im):
         '.bmhmmb.',
         '.bmmmmb.',
         '..bbbb..',
-    ], {'b': 'bone', 'm': 'mint', 'h': 'glowhot'})
+    ], {'b': 'bone', 'm': 'emberhot', 'h': 'flame'})
     rect(im, 4, 11, 8, 1, 'emberhot')
-    rect(im, 5, 13, 6, 1, 'mint')
+    rect(im, 5, 12, 6, 1, 'bone')
     outline(im)
 
 
@@ -331,41 +330,44 @@ def rug(im):
 
 @family.frame('doormat', 16, 16)
 def doormat(im):
-    rect(im, 1, 4, 14, 9, 'reed')
+    rect(im, 1, 4, 14, 9, 'wood5')
     for y in range(5, 12):
         for x in range(2 + y % 2, 14, 2):
             px(im, 'sand', (x, y))
-    rect(im, 3, 6, 10, 5, 'woodlight')
-    rect(im, 4, 7, 8, 3, 'reed')
-    rect(im, 1, 12, 14, 1, 'wood4')
+    rect(im, 3, 6, 10, 5, 'wood4')
+    rect(im, 4, 7, 8, 3, 'wood5')
+    rect(im, 1, 12, 14, 1, 'wood')
 
 
 @family.frame('hearth_glow', 48, 24)
 def hearth_glow(im):
-    """Warm light on the floor, thinning out to nothing well inside the frame."""
+    """Warmth on the floor under a fire: bands from ember down to a brown as dark as the stones,
+    dithered into each other, so nothing shows an edge. The fire's light itself is the game's."""
+    bands = ('wood2', 'wood', 'clay', 'ember')
     for y in range(im.height):
         for x in range(im.width):
-            d = math.hypot((x - 23.5) / 21, (y - 11.5) / 10)
-            if 1.25 * (1 - d) > threshold(x, y):
-                px(im, 'emberhot' if d < 0.3 else 'ember', (x, y))
+            d = math.hypot((x - 23.5) / 23, (y - 11.5) / 11)
+            step = math.floor((1 - d) * 5 + threshold(x, y))
+            if d < 1 and step > 0:
+                px(im, bands[min(step, len(bands)) - 1], (x, y))
 
 
 # --- The empty room -----------------------------------------------------------------------------
 
-JAR = ['.kk.', 'oLLo', 'oLho', 'oDDo', '.oo.']
+JAR = ['.kk.', '.oo.', 'oLLo', 'oLho', 'oDDo', '.oo.']
+BOTTLE = ['.kk.', '.oo.', '.oo.', 'oLLo', 'oLho', 'oLLo', 'oDDo', '.oo.']
 BREWS = (('mint', 'waterlight', 'glowhot'), ('plumlight', 'plum', 'bone'), ('ember', 'clay', 'emberhot'),
          ('glow', 'waterlight', 'glowhot'), ('grasslight', 'grass', 'leaf5'), ('heart', 'red2', 'emberhot'))
 
 
-def jars(im, x, tiers):
-    """One 16 px column of wall shelves: three jars each, tiers = (first brew, ...) from the top."""
-    for t, first in enumerate(tiers):
-        y = 12 + t * 7
-        for i in range(3):
-            light, dark, shine = BREWS[(first + i) % len(BREWS)]
-            spr(im, x + 1 + i * 5, y - 5, JAR, {'k': 'wood5', 'o': 'outline', 'L': light, 'D': dark, 'h': shine})
-        rect(im, x, y, 16, 1, 'wood5')
-        rect(im, x, y + 1, 16, 1, 'wood2')
+def jars(im, x, first):
+    """A shelf with a bottle and two jars, starting at one of the brews."""
+    for i, shape in enumerate((JAR, BOTTLE, JAR)):
+        light, dark, shine = BREWS[(first + i) % len(BREWS)]
+        spr(im, x + 1 + i * 5, 15 - len(shape), shape, {'k': 'wood5', 'o': 'outline', 'L': light, 'D': dark, 'h': shine})
+    rect(im, x, 15, 16, 1, 'wood5')
+    rect(im, x, 16, 16, 1, 'wood2')
+    px(im, 'wood1', (x + 2, 17), (x + 13, 17))
 
 
 GREEN = ('moss', 'grass', 'grasslight')
@@ -432,11 +434,12 @@ def plaque(im, x):
 
 
 def rack(im, x):
-    """Copper pans on a rail."""
+    """Copper pans on a rail, seen from inside."""
     rect(im, x, 5, 16, 1, 'wood4')
     rect(im, x, 6, 16, 1, 'wood1')
-    spr(im, x + 1, 7, ['..o....o..o..', '..o....o..o..', '.eee..eee.o..', 'eEecceEecco..', 'eecccecccco..', 'cccrrcccrrbb.', '.rrr..rrr.bb.'],
-        {'o': 'stone4', 'e': 'ember', 'E': 'emberhot', 'c': 'clay', 'r': 'red1', 'b': 'stone5'})
+    legend = {'o': 'stone4', 'e': 'ember', 'E': 'emberhot', 'c': 'clay', 'r': 'red1', 'd': 'red0'}
+    spr(im, x + 1, 7, ['...o...', '...o...', '..eee..', '.eEeee.', 'eErrrdc', 'eerrddc', 'eerdddc', '.ecccc.', '..ccc..'], legend)
+    spr(im, x + 10, 7, ['..o..', '..o..', '.eee.', 'eErdc', 'errdc', 'crdcc', '.ccc.'], legend)
 
 
 def page(im, x):
@@ -467,10 +470,10 @@ def darker(im, ramp, x, y, w, h, steps):
 def soot(im, x):
     """What the fire has done to the wall over the first cauldron: the same stones, darker."""
     for y in range(5, 32):
-        half = 3 + (y - 5) / 6
+        half = 5 + (y - 5) / 8
         for i in range(16):
             dark = half - abs(i - 7.5)
-            if dark > 4 * threshold(i, y):
+            if dark > 2 * threshold(i, y):
                 darker(im, STONE_RAMP, x + i, y, 1, 1, 1)
 
 
@@ -509,17 +512,17 @@ def shop_bg(im):
     front_door(im, 112, 176)
 
     # Wall decor by column, where BACK_WALL (src/render/sprites/interior.ts) names it.
-    jars(im, 32, (0, 3))
+    jars(im, 32, 0)
     lantern(im, 48)
     herbs(im, 64, right=('plum1', 'plum', 'plumlight'))
-    jars(im, 96, (4, 1))
+    jars(im, 96, 4)
     plaque(im, 112)
     window(im, 128)
     herbs(im, 144, left=('red1', 'red2', 'heart'))
-    jars(im, 160, (2, 5))
+    jars(im, 160, 2)
     lantern(im, 176)
     window(im, 192)
-    jars(im, 208, (3, 0))
+    jars(im, 208, 3)
     herbs(im, 240)
     rack(im, 256)
     page(im, 272)

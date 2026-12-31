@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.4.1 - 2026-12-31
+
+The shop is redrawn: the first part of the new art.
+
+- New pictures for the whole shop: a plank floor, plaster walls with bottles, herbs, windows and lanterns, a back room in cool blue-grey stone, and every piece of furniture in it.
+- A table shows its goods: one, two or three of them, depending on how many are left.
+- `?art=0` in the address brings back the old drawings.
+- No rule changed. Saves from 0.3 and 0.4 load as they are.
+
 ## v0.4.0 - 2026-12-31
 
 Light: the first step of the new look. The drawings are the same, the light on them is new.
