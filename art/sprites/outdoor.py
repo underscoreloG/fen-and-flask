@@ -47,16 +47,16 @@ def grass_0(im):
 
 
 def streaks(im, token, *rows):
-    """(x, y, width): level streaks that run on into the next tile."""
+    """(x, y, width): level streaks. They end inside the tile: the next one may be another variant."""
     for x, y, w in rows:
-        px(im, token, *(((x + i) % T, y) for i in range(w)))
+        rect(im, x, y, w, 1, token)
 
 
 @family.frame('grass_1', 16, 16)
 def grass_1(im):
     """Dry ground: bare peat shows, and a tuft is going to straw."""
     rect(im, 0, 0, T, T, 'grass')
-    streaks(im, 'plaster1', (8, 11, 4), (7, 12, 8), (10, 13, 6), (14, 4, 3), (12, 5, 5))
+    streaks(im, 'plaster1', (8, 11, 4), (7, 12, 7), (9, 13, 5), (11, 4, 3), (9, 5, 5))
     spr(im, 2, 9, TUFT, GRASS)
     px(im, 'reed', (4, 9), (2, 10), (6, 10))
     spr(im, 10, 2, ['l.l', 'mlm'], GRASS)
@@ -67,7 +67,7 @@ def grass_1(im):
 def grass_2(im):
     """Waterlogged ground with rushes."""
     rect(im, 0, 0, T, T, 'grass')
-    streaks(im, 'waterlight', (13, 3, 5), (8, 6, 4), (6, 7, 7), (5, 8, 10), (9, 9, 6), (14, 11, 6), (1, 12, 4), (5, 15, 3))
+    streaks(im, 'waterlight', (10, 3, 4), (8, 6, 4), (6, 7, 7), (5, 8, 9), (9, 9, 5), (2, 12, 5), (1, 13, 3), (7, 14, 3))
     blades(im, (3, 8, 4, 'moss'), (4, 8, 2, 'moss'), (6, 8, 3, 'moss'), (12, 14, 2, 'moss'), (3, 4, 1, 'grasslight'),
            (6, 5, 1, 'grasslight'), (13, 14, 1, 'grasslight'))
 
@@ -517,12 +517,12 @@ def hut(im, board=False, lantern=False):
         # As on the shop's walls; its flame is where LIGHTING.at.hutLantern lights it (35, 25).
         rect(im, 34, 19, 3, 1, 'stone1')
         rect(im, 35, 20, 1, 1, 'stone1')
-        rect(im, 33, 21, 5, 1, 'stone2')
-        rect(im, 32, 22, 7, 6, 'stone1')
-        rect(im, 33, 22, 5, 6, 'ember')
-        rect(im, 34, 22, 3, 6, 'emberhot')
+        rect(im, 34, 21, 3, 1, 'stone2')
+        rect(im, 33, 22, 5, 6, 'stone1')
+        rect(im, 34, 22, 3, 6, 'ember')
+        rect(im, 34, 23, 3, 4, 'emberhot')
         rect(im, 35, 23, 1, 4, 'flame')
-        rect(im, 32, 28, 7, 1, 'stone1')
+        rect(im, 33, 28, 5, 1, 'stone1')
         rect(im, 34, 29, 3, 1, 'stone2')
     outline(im)
 
@@ -554,8 +554,7 @@ def variant(names, x, y):
     def imul(a, b):
         return a * b & 0xffffffff
     h = imul(x, 374761393) + imul(y, 668265263) & 0xffffffff
-    signed = h - (h >> 31 << 32)
-    h = imul((h ^ signed >> 13) & 0xffffffff, 1274126177)
+    h = imul(h ^ h >> 13, 1274126177)
     return names[(h ^ h >> 16) % len(names)]
 
 
