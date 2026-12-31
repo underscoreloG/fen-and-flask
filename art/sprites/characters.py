@@ -119,7 +119,7 @@ class Look:
 def ramp(coat, hair, hat, collar, belt='wood1', boots=('wood2', 'wood4'), trousers='wood0', **more):
     return {
         **dict(zip('DcC', coat)), **dict(zip('hH', hair)), **dict(zip('123', hat)), **dict(zip('Aa', collar)),
-        **dict(zip('bB', boots)), 'l': belt, 't': trousers, 's': 'skin', 'S': 'skinshade', 'e': 'ink', 'k': 'outline',
+        **dict(zip('bB', boots)), 'l': belt, 't': trousers, 's': 'skin', 'S': 'skinshade', 'e': 'ink',
         **more,
     }
 
@@ -354,7 +354,7 @@ TOAD_CAP = ['................', '......WWww......', '.....WWwwwv.....', '.....Ww
 SPROUT = ['................', '.....YY..YY.....', '......YGGY......', '.......GG.......', '.......GG.......']
 
 HERBS = {
-    'g': 'grass', 'G': 'grasslight', 'm': 'moss', 'n': 'mint', 'r': 'reed', 'e': 'ember',
+    'g': 'grass', 'G': 'grasslight', 'm': 'moss', 'n': 'mint', 'r': 'reed', 'o': 'wood', 'e': 'ember',
 }
 
 
