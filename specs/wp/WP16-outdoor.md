@@ -23,7 +23,7 @@ Same names and sizes as the code sprites. Count: 31 frames; these names are this
 ## Rules
 
 - Tiles repeat: every ground and water tile must tile with itself and with its variants on all four sides with no visible seam or grid. Check it on a 12x8 preview field built with the game's own variant weights (`GRASS_FRAMES`: `grass_0` five times in ten, `grass_1` twice, `grass_2` three times).
-- The ground is quiet and has no outline: a base tone, sparse tufts and a few darker blades. `grass_1` and `grass_2` add variety (a flower, a tuft, a puddle edge), never a strong shape that shows the grid.
+- The ground is quiet and has no outline: a base tone, sparse tufts and a few darker blades. `grass_1` and `grass_2` add variety (a flower, a tuft, a puddle edge), never a strong shape that shows the grid. What draws the grid is the same mark repeating every 16 px, not only a dark edge: `grass_0` covers half the field, so keep it almost featureless; put the marks of `grass_1` and `grass_2` at different off-centre places and at low contrast. One water frame covers all the water at a time: few, low-contrast ripples at uneven heights that wrap across the tile edges, very few glints. If the grid still shows in the real screenshot after honest rounds, raise a CCR for hash-based flipping in `drawGround` instead of repainting again.
 - Water: `water_0` and `water_1` are two frames of the same ripples, shifted; deep tones from the teal ramp, a few `waterlight` glints. Shore and bank tiles show where land ends: a lit lip on top edges, a dark bank on front edges. The 8 shore and bank tiles are overlays drawn on top of the animated water tile: keep clear every pixel where water must show, as the code sprites do (an opaque shore tile would freeze the water under it).
 - Nodes read as things to hit: the `outline` token around them, a clear silhouette per type, and the colour that tells the ingredient (mint green, glowcap teal with `glowhot` caps, reed straw, stump wood, emberplant orange). Their `_hl` variant is generated, so keep a shape whose outer ring can turn `bone`.
 - Garden beds: `bed_empty` is tilled soil; `sprout` and `ready` differ at a glance per crop; `ready` shows the ingredient's colour.
@@ -32,7 +32,17 @@ Same names and sizes as the code sprites. Count: 31 frames; these names are this
 
 ## Light tuning (outdoors only)
 
-After the art is in, look at `world-evening` and adjust only the outdoor entries of `src/data/lighting.ts` (hut door, lantern sign, glowcaps, firefly count and speed) if the scene reads too dark or too flat. If the lantern moved inside `hut_lantern`, update its stored offset. Report old and new values. Update the `lightPlan` tests that pin those numbers.
+After the art is in, look at `world-evening` and adjust only these keys of `src/data/lighting.ts` if the scene reads too dark or too flat: `lights.hutDoor`, `lights.hutLantern`, `lights.glowcaps`, `glows.glowcaps`, `at.hutLantern`, `fireflies`. Every other key is shared with the shop and frozen, and `ambdusk` (in `palette.ts`) is not yours: if the evening stays too dark, report it with a picture. If the lantern moved inside `hut_lantern`, update its stored offset. Report old and new values. Update the `lightPlan` tests that pin those numbers.
+
+## New screenshot scenes
+
+The older outdoor scenes never show 14 of the 31 frames (the ember plant, six bed states, two huts, the right and bottom shores). Add these, and leave `world-day`, `world-evening` and `world-creatures` staged as they are (they are the before-and-after pair):
+
+- `garden-day`: the signboard owned (`hut_board`), the four beds showing a mix of ready and sprout.
+- `garden-evening`: the lantern sign owned (`hut_lantern`), the other bed states; it proves that `at.hutLantern` sits on the drawn lantern.
+- `east-day`: the east plot bought through the game's own buy command if the core accepts it, the player near the south-east corner next to an ember plant, so the banks and a node's bone highlight are both in view.
+
+Each asserts its staged state. Together with the older scenes, all 31 frames must have been on screen; list which scene shows which frame in the report.
 
 ## Previews for your own eyes (git-ignored, `art/out/preview/`)
 
@@ -45,7 +55,7 @@ After the art is in, look at `world-evening` and adjust only the outdoor entries
 - [ ] `npm run art` -> exit 0; `npm run art -- --check` -> exit 0.
 - [ ] `npm run art` prints 109 frames (78 + 31), and `art.test.ts` passes: every frame matches its code sprite's size.
 - [ ] A seam check in `art/build.py`: for each of `grass_0`, `grass_1`, `grass_2`, `road_0`, `road_1`, `water_0`, `water_1`, no pixel of the `outline`, `ink` or `walltop` tokens lies on the tile's outer ring (a dark pixel on the ring draws the grid).
-- [ ] `npm run shot -- world-day` and `npm run shot -- world-evening` -> ok, `consoleErrors` empty; the WP13 `world-day` and `world-evening` measurements still hold.
+- [ ] `npm run shot -- world-day` and `npm run shot -- world-evening` -> ok, `consoleErrors` empty; the WP13 measurements still hold against `--param light=0` (day equal within 1 per channel, evening lit below 0.9 of unlit). `garden-day`, `garden-evening` and `east-day` -> ok.
 - [ ] Look loop, at least three rounds: open `outdoor_field.png`, `outdoor_field_dusk.png` and both screenshots. Report whether the grid shows, whether nodes stand out from the ground at the game's size, whether the water reads as water, and what you changed between rounds.
 - [ ] Browser (brain, after merge): walk the home plot and the east plot, hit each node type, plant and harvest a bed, evening outdoors with the lantern sign owned.
 

@@ -1,6 +1,6 @@
 # Fen & Flask (working title) - status
-Phase: 4 (M3 build: look gate 2 passed, WP16 next)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-31
-Next action: dispatch WP16 (worktree ../fen-and-flask-wt/wp16, branch wp/16-outdoor, opus high subagent), verify, merge, gate, ship v0.4.3, then WP17 and look gate 3. The brain role moved to a forked session on Opus 5.6 at the user's request; the first session no longer touches the repo. Brain runs npm run art with ART_PYTHON set to ../pixel-mcp-test/scripts/venv/Scripts/python.exe.
+Phase: 4 (M3 build: WP16 running)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-31
+Next action: verify and merge WP16 (worktree ../fen-and-flask-wt/wp16, branch wp/16-outdoor), gate, ship v0.4.3, send the before and after pictures, then ask the user before starting WP17. The brain is a forked session on Opus 5.6. Brain runs npm run art with ART_PYTHON set to ../pixel-mcp-test/scripts/venv/Scripts/python.exe.
 
 Idea: a cozy top-down pixel game where you run a potion stall at the edge of a marsh: gather, brew, sell at your own prices, sleep, buy more land.
 
@@ -32,7 +32,7 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 | WP | Status | Dispatch | Model | Agent/session id | Branch | Notes |
 |---|---|---|---|---|---|---|
 | WP17 Icons, HUD, panels, title (v0.4.4) | todo | subagent | opus high | | | |
-| WP16 Outdoor marsh (v0.4.3) | todo | subagent | opus high | | | |
+| WP16 Outdoor marsh (v0.4.3) | running | subagent | opus high | | wp/16-outdoor | |
 | WP15 Characters (v0.4.2) | merged 9568bd4, shipped v0.4.2 | subagent | opus high | | wp/15-characters | 316 tests; 78 frames, public/art 26.5 KB; 5 look rounds; weakest: herbalist from behind (white hair reads as a beard), then the toads' blink frame; pictures art/ref/wp15_gate.png and wp15_characters_sheet.png |
 | WP14 Art pipeline + shop interior (v0.4.1) | merged 891bbf2, shipped v0.4.1 | subagent | opus high | | wp/14-art-interior | 316 tests; 17 frames + shop_bg, public/art 12.9 KB; A/B 1.93, C 0.90; 5 look rounds; picture art/ref/wp14_gate.png |
 | WP13 Light and atmosphere (v0.4.0) | merged 3fd4765, shipped v0.4.0 | subagent | opus high | | wp/13-light | 306 tests; A/B 1.85, C 0.89, D 13.6 vs 47.6; front lantern radius 102, day door 96 (tuned); headless real GPU about 141 fps lit and unlit |
