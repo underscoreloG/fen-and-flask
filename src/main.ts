@@ -53,7 +53,7 @@ const game = new Phaser.Game({
   banner: false,
   scale: { mode: Phaser.Scale.NONE, zoom: fitZoom() },
   scene: [
-    new BootScene(params.skipTitle, audio),
+    new BootScene(params.skipTitle, audio, params.art),
     new TitleScene(session, reader, audio),
     new GameScene(session, reader, params.light),
     new UIScene(session, audio, params.light),

@@ -11,6 +11,10 @@ npm run dev
 
 Then open http://localhost:5345. `npm run verify` runs the type check, boundary check, tests and build.
 
+## Art
+
+The shop is drawn by Python scripts in `art/` and built into `public/art/` with `npm run art`; [art/README.md](art/README.md) has the setup. The built files are committed, so playing, building and testing need no Python. `?art=0` in the address shows the older code-drawn sprites, `?light=0` turns the light off.
+
 ## Screenshots
 
 `npm run shot -- <scenario|all>` builds the game, stages a scene in a headless browser and writes `art/shots/<scenario>.png` (960x540) plus an entry in `art/shots/report.json`. Scenarios: `title`, `world-day`, `world-evening`, `shop-day`, `shop-evening`, `panel-catalog` (one file each in `scripts/shot/scenarios/`).

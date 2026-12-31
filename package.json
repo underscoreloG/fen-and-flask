@@ -1,13 +1,14 @@
 {
   "name": "fen-and-flask",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.4.1",
   "type": "module",
   "scripts": {
     "dev": "vite --port 5345 --strictPort",
     "build": "vite build && node scripts/write-version.mjs",
     "test": "vitest run --silent=false",
     "shot": "node scripts/shot.mjs",
+    "art": "node scripts/art.mjs",
     "verify": "tsc --noEmit && node scripts/check-boundaries.mjs && vitest run --silent=false && npm run build && node scripts/check-size.mjs"
   },
   "dependencies": {
