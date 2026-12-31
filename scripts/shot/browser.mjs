@@ -158,10 +158,10 @@ export function launch(browser) {
   };
 
   const stop = async () => {
-    if (child && child.exitCode === null && child.pid !== undefined) {
-      const gone = new Promise((done) => child.once('exit', done));
-      client?.send('Browser.close').catch(() => {});
-      if (client) await Promise.race([gone, sleep(EXIT_WAIT_MS)]);
+    if (client) {
+      const exited = child.exitCode === null ? new Promise((done) => child.once('exit', done)) : null;
+      const answered = client.send('Browser.close').catch(() => {});
+      await Promise.race([exited ?? answered, sleep(EXIT_WAIT_MS)]);
     }
     client?.close();
     return removeProfile(browser, dir);
