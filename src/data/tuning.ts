@@ -331,6 +331,11 @@ export const TUNING = {
     edgeFadeTicks: 12,
     // A shelf's ware sits this far above the table's footprint top; pips under it.
     wareLiftPx: 3,
+    // A table shows up to this many icons of its goods, this far apart; of three, the middle one
+    // stands in front and this much lower.
+    shelfIconMax: 3,
+    shelfIconGap: 4,
+    shelfIconDrop: 1,
     pipSize: 2,
     pipGap: 1,
     // More than this many pips (deep tables hold 8) wrap into a second row.

@@ -35,6 +35,8 @@ import { Ambient } from '../ambient';
 import { Fx } from '../fx';
 import { canLight, createLightLayer, type LightLayer } from '../light';
 import { planLights, type LightPlan } from '../lightPlan';
+import { shelfIconOffsets } from '../shelfIcons';
+import { SHOP_BG } from '../sprites/art';
 import { ATLAS } from '../sprites/generate';
 import { BACK_WALL } from '../sprites/interior';
 import { SPRITES } from '../sprites/index';
@@ -115,7 +117,8 @@ export class GameScene extends Phaser.Scene {
   private creatureViews = new Map<number, View>();
   private pickupViews = new Map<number, View>();
   private shoppers = new Map<number, Shopper>();
-  private wares: Phaser.GameObjects.Image[] = [];
+  // The goods on each table, in the draw order of shelfIconOffsets.
+  private wares: Phaser.GameObjects.Image[][] = [];
   private fx!: Fx;
   private swingUntil = -Infinity;
   private fogs: { gx: number; gy: number; rect: Phaser.GameObjects.Rectangle }[] = [];
@@ -155,7 +158,7 @@ export class GameScene extends Phaser.Scene {
     this.pips = SHELVES.map((t) => this.add.graphics().setDepth(t.y + t.h + 1));
     const crate = shopTileCenter(SHOP_LAYOUT.crate.x, SHOP_LAYOUT.crate.y);
     this.crate = this.add.image(crate.x, crate.y + TILE / 2, ATLAS, 'crate').setOrigin(0.5, 1).setDepth(crate.y + TILE / 2).setVisible(false);
-    this.wares = SHELVES.map(() => this.add.image(0, 0, ATLAS, 'icon_tonic').setOrigin(0.5, 1).setVisible(false));
+    this.wares = SHELVES.map(() => Array.from({ length: V.shelfIconMax }, () => this.add.image(0, 0, ATLAS, 'icon_tonic').setOrigin(0.5, 1).setVisible(false)));
     this.drawToads();
 
     this.playerShadow = this.add.image(0, 0, ATLAS, 'shadow_s').setAlpha(R.shadowAlpha).setDepth(DEPTH.shadow);
@@ -275,11 +278,26 @@ export class GameScene extends Phaser.Scene {
     return null;
   }
 
-  // The interior, tile by tile (the camera's ink background fills the view around it).
+  // The interior: the drawn picture of the empty room, or without it the code sprites tile by tile
+  // (the camera's ink background fills the view around it).
   private drawInterior(): void {
     const L = SHOP_LAYOUT;
     const at = (tx: number, ty: number, frame: string, depth: number = DEPTH.ground): Phaser.GameObjects.Image =>
       this.add.image((SHOP_TX + tx) * TILE, (SHOP_TY + ty) * TILE, ATLAS, frame).setOrigin(0, 0).setDepth(depth);
+    if (this.textures.exists(SHOP_BG)) this.add.image(SHOP_TX * TILE, SHOP_TY * TILE, SHOP_BG).setOrigin(0, 0).setDepth(DEPTH.ground);
+    else this.drawRoomTiles(at);
+    // The rug lies below the counter, under the shopkeeper (specs/wp/WP11).
+    const counter = COUNTER.def.tiles;
+    at(counter.x, counter.y + counter.h, 'rug', DEPTH.flat);
+    at(L.entry.x, L.entry.y, 'doormat', DEPTH.flat);
+    for (const kind of CAULDRONS) {
+      const c = STATION_STRUCTURES[kind];
+      this.hearths.push({ kind, img: this.add.image(c.x + c.w / 2, c.y + c.h, ATLAS, 'hearth_glow').setDepth(DEPTH.flat).setAlpha(0) });
+    }
+  }
+
+  private drawRoomTiles(at: (tx: number, ty: number, frame: string) => void): void {
+    const L = SHOP_LAYOUT;
     for (let tx = 0; tx < SHOP_W; tx++) at(tx, 0, BACK_WALL[tx] ?? 'wall_plain');
     for (let ty = 2; ty < SHOP_H; ty++) {
       for (let tx = 0; tx < SHOP_W; tx++) {
@@ -292,14 +310,6 @@ export class GameScene extends Phaser.Scene {
         else frame = tx < L.partitionX ? pick(PLANK_FRAMES, tx, ty) : pick(STONE_FRAMES, tx, ty);
         at(tx, ty, frame);
       }
-    }
-    // The rug lies below the counter, under the shopkeeper (specs/wp/WP11).
-    const counter = COUNTER.def.tiles;
-    at(counter.x, counter.y + counter.h, 'rug', DEPTH.flat);
-    at(L.entry.x, L.entry.y, 'doormat', DEPTH.flat);
-    for (const kind of CAULDRONS) {
-      const c = STATION_STRUCTURES[kind];
-      this.hearths.push({ kind, img: this.add.image(c.x + c.w / 2, c.y + c.h, ATLAS, 'hearth_glow').setDepth(DEPTH.flat).setAlpha(0) });
     }
   }
 
@@ -549,11 +559,14 @@ export class GameScene extends Phaser.Scene {
     const perRow = Math.ceil(cap / rows);
     state.shop.shelves.forEach((sl, i) => {
       const s = SHELVES[i]!;
-      const ware = this.wares[i]!;
       const cx = s.x + s.w / 2;
-      ware.setVisible(sl.item !== null);
+      const icons = sl.item === null ? [] : shelfIconOffsets(sl.count);
+      this.wares[i]!.forEach((ware, k) => {
+        const at = icons[k];
+        ware.setVisible(at !== undefined);
+        if (at) ware.setFrame(`icon_${sl.item}`).setPosition(cx + at.dx, s.y + V.wareLiftPx + at.dy).setDepth(s.y + s.h + 1);
+      });
       if (sl.item === null) return;
-      ware.setFrame(`icon_${sl.item}`).setPosition(cx, s.y + V.wareLiftPx).setDepth(s.y + s.h + 1);
       // Count pips on the table's apron, one per unit out of the capacity: bone full, ink empty.
       const pip = V.pipSize;
       const w = perRow * pip + (perRow - 1) * V.pipGap;

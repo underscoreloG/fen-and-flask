@@ -19,6 +19,8 @@ export interface Params {
   speed: number;
   // ?light=0 turns the light pass off, with or without debug.
   light: boolean;
+  // ?art=0 ignores the drawn art (public/art/), with or without debug.
+  art: boolean;
 }
 
 export function readParams(search: string, dev: boolean): Params {
@@ -29,7 +31,7 @@ export function readParams(search: string, dev: boolean): Params {
   const seed = seedRaw !== null && /^\d+$/.test(seedRaw) ? Number(seedRaw) >>> 0 : null;
   const speedRaw = Number.parseInt(q.get('speed') ?? '1', 10);
   const speed = debug && Number.isFinite(speedRaw) ? Math.max(1, Math.min(TUNING.sim.maxSpeed, speedRaw)) : 1;
-  return { debug, seed, skipTitle: flag('skipTitle'), nosave: flag('nosave'), autoplay: flag('autoplay'), speed, light: q.get('light') !== '0' };
+  return { debug, seed, skipTitle: flag('skipTitle'), nosave: flag('nosave'), autoplay: flag('autoplay'), speed, light: q.get('light') !== '0', art: q.get('art') !== '0' };
 }
 
 export interface DebugApi {

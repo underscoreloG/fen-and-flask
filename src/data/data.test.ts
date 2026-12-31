@@ -8,9 +8,9 @@ describe('palette', () => {
   const md = readFileSync(new URL('../../specs/design.md', import.meta.url), 'utf8');
   const rows = [...md.matchAll(/^\|\s*([a-z]+)\s*\|\s*#([0-9a-f]{6})\s*\|/gim)].map((m) => [m[1], '#' + m[2]!.toLowerCase()]);
 
-  it('has the 25 tokens and hex values of the first table of specs/design.md, and 8 more', () => {
+  it('has the 25 tokens and hex values of the first table of specs/design.md, and the 53 of palette v2', () => {
     expect(rows.length).toBe(25);
-    expect(Object.keys(PALETTE).length).toBe(33);
+    expect(Object.keys(PALETTE).length).toBe(78);
     for (const [token, value] of rows) {
       expect(hex(token as keyof typeof PALETTE), token).toBe(value);
     }

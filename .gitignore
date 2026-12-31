@@ -3,3 +3,6 @@ dist/
 *.log
 art/shots/*
 !art/shots/.gitkeep
+art/.venv/
+art/out/preview/
+__pycache__/
