@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.4.2 - 2026-12-31
+
+The people and the creatures are redrawn: the second part of the new art.
+
+- You wear the same straw hat and teal coat, with a face, hands and a walk that swings them. The sickle is a real sickle, in bone or copper.
+- The four customer types can be told apart from across the shop: the traveller has a pack and a felt hat, the courier a red cap and a satchel, the haggler a bowler and a moustache, the herbalist a pointed hat and long white hair. Their faces in the notebook match.
+- New mudlets, new toads with their baskets, and pale reaction bubbles with a heart, a smile, a frown or a cross.
+- No rule changed. Saves load as they are.
+
 ## v0.4.1 - 2026-12-31
 
 The shop is redrawn: the first part of the new art.
