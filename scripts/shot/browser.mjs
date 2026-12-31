@@ -18,7 +18,12 @@ const EXIT_WAIT_MS = 5_000;
 const WINDOWS = process.platform === 'win32';
 
 const INSTALLED = {
-  win32: ['C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'],
+  // Chrome first: the pages of a headless Edge show up in the Alt+Tab list of Windows 11.
+  win32: [
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  ],
   darwin: [
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     '/Applications/Chromium.app/Contents/MacOS/Chromium',
@@ -36,18 +41,19 @@ export function findBrowser() {
 
 // The pids of the browser processes that use this profile folder. They are matched on the folder's
 // name: it is unique (pid + random part) and plain ASCII, while the path before it may hold accents
-// or a short 8.3 form. A failed query throws: it must never read as "none left".
+// or a short 8.3 form. An earlier run may have used another browser, so every known exe name counts.
+// A failed query throws: it must never read as "none left".
 async function processesOf(browser, folder) {
   if (WINDOWS) {
     const script = [
       "$ErrorActionPreference = 'Stop'",
       'Get-CimInstance Win32_Process |',
-      '  Where-Object { $_.Name -eq $env:SHOT_EXE -and $_.CommandLine -and $_.CommandLine.Contains($env:SHOT_FOLDER) } |',
+      '  Where-Object { $env:SHOT_EXES.Split(",") -contains $_.Name -and $_.CommandLine -and $_.CommandLine.Contains($env:SHOT_FOLDER) } |',
       '  ForEach-Object { $_.ProcessId }',
     ].join('\n');
     const { stdout } = await run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
       windowsHide: true,
-      env: { ...process.env, SHOT_EXE: basename(browser), SHOT_FOLDER: folder },
+      env: { ...process.env, SHOT_EXES: [browser, ...INSTALLED.win32].map((p) => basename(p)).join(), SHOT_FOLDER: folder },
     });
     return stdout.split(/\s+/).filter(Boolean).map(Number);
   }

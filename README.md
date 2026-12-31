@@ -22,7 +22,7 @@ The shop is drawn by Python scripts in `art/` and built into `public/art/` with 
 - `--no-build` reuses `dist/`; `--out <png>` picks the file (one scenario only).
 - `--param key=value` adds to the page's query string and to the file name (`shop-evening.light-0.png`); repeat it for more.
 - `--allow-canvas` accepts a browser without WebGL.
-- It uses Edge on Windows, Chrome, Chromium or Edge elsewhere; `SHOT_BROWSER` (an absolute path) overrides.
+- It uses Chrome, or else Edge (Windows) or Chromium or Edge (macOS, Linux); `SHOT_BROWSER` (an absolute path) overrides.
 
 `all` takes about 30 seconds here; give it a timeout of several minutes. Exit codes: 0 ok, 1 a scenario failed, 2 no browser, 3 browser processes left behind. If a run is killed, the next one cleans up after it.
 
