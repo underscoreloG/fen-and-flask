@@ -1,6 +1,6 @@
 # Fen & Flask (working title) - status
-Phase: 5 (M3 look gate 2: v0.4.2 shipped, waiting for the user's answer on the characters)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-31
-Next action: wait for the user's answer to look gate 2 (are the characters good enough, or another round). Yes -> dispatch WP16 (worktree ../fen-and-flask-wt/wp16, branch wp/16-outdoor). Remarks -> another code-drawn characters round with their words quoted (no image generator). Brain runs npm run art with ART_PYTHON set to ../pixel-mcp-test/scripts/venv/Scripts/python.exe.
+Phase: 4 (M3 build: look gate 2 passed, WP16 next)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-31
+Next action: dispatch WP16 (worktree ../fen-and-flask-wt/wp16, branch wp/16-outdoor, opus high subagent), verify, merge, gate, ship v0.4.3, then WP17 and look gate 3. The brain role moved to a forked session on Opus 5.6 at the user's request; the first session no longer touches the repo. Brain runs npm run art with ART_PYTHON set to ../pixel-mcp-test/scripts/venv/Scripts/python.exe.
 
 Idea: a cozy top-down pixel game where you run a potion stall at the edge of a marsh: gather, brew, sell at your own prices, sleep, buy more land.
 
@@ -26,6 +26,7 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 - 2026-12-31 WP15 fallback changed: no image generator (user rule: few third-party tools, none paid). A no at the gate means another code-drawn round, steered by the user's remarks.
 - 2026-12-31 The user approved the M3 plan ("Approve, build it"). All six WPs run as subagents.
 - 2026-12-31 Look gate 1 passed: the user answered "Yes, build shop art" on v0.4.0. Light numbers are frozen as built. The prompt-visibility question got no answer; do not raise it again unless they do.
+- 2026-12-31 Look gate 2 passed: the user answered "fork this, use opus 5.6 instead and build outdoors" on v0.4.2. Characters stay as built. From WP16 on the brain is a forked session on Opus 5.6.
 
 ## Work packages
 | WP | Status | Dispatch | Model | Agent/session id | Branch | Notes |
