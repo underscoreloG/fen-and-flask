@@ -63,11 +63,31 @@ const game = new Phaser.Game({
 window.addEventListener('resize', () => game.scale.setZoom(fitZoom()));
 
 let debugTime = 0;
+let drawn = false;
 if (params.debug) {
-  installDebug(session, window, (n) => {
-    for (let i = 0; i < n; i++) {
-      debugTime = Math.max(debugTime, performance.now()) + 1000 / 60;
-      game.loop.step(debugTime);
-    }
+  game.events.on(Phaser.Core.Events.POST_RENDER, () => {
+    drawn ||= game.scene.isActive('title') || game.scene.isActive('game');
+  });
+  installDebug(session, window, {
+    runFrames(n) {
+      for (let i = 0; i < n; i++) {
+        debugTime = Math.max(debugTime, performance.now()) + 1000 / 60;
+        game.loop.step(debugTime);
+      }
+    },
+    renderer: () => (game.renderer.type === Phaser.WEBGL ? 'webgl' : 'canvas'),
+    fps: () => game.loop.actualFps,
+    ready: () => drawn,
+    grab: (x, y, w, h) =>
+      new Promise((done, failed) => {
+        // Phaser would throw on an empty region in every frame from here on.
+        if (!(x >= 0 && y >= 0 && w >= 1 && h >= 1 && x + w <= viewW && y + h <= viewH)) {
+          throw new Error(`${w}x${h} at ${x},${y} is not inside the view`);
+        }
+        game.renderer.snapshotArea(x, y, w, h, (image) => {
+          if (image instanceof HTMLImageElement) done(image);
+          else failed(new Error(`no snapshot of ${w}x${h} at ${x},${y}`));
+        });
+      }),
   });
 }
