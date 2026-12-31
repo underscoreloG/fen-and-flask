@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.4.0 - 2026-12-31
+
+Light: the first step of the new look. The drawings are the same, the light on them is new.
+
+- The shop is lit. In the evening the room goes dim, with warm pools under the wall lanterns and at the till, firelight around the cauldrons and a little moonlight at the door and the windows. By day sunlight falls in through the windows and the door.
+- Lanterns, fires, bubbling brews and glowdraught on a table glow. A brewing cauldron steams and throws sparks, and dust drifts in the window light.
+- Evenings outdoors are darker: the hut door, the lantern sign and the glowcaps light the marsh, and fireflies come out. Days outdoors look as before.
+- Bubbles, patience bars and station bars stay bright on top of it all.
+- `?light=0` in the address turns the light off and brings back the old look.
+- No rule changed. Saves from 0.3 load as they are.
+
 ## v0.3.4 - 2026-11-13
 
 Play feedback: the shopkeeper and the customers swap sides of the counter.

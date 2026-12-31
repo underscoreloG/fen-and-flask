@@ -9,11 +9,19 @@ interface SaveFile {
   state: GameState;
 }
 
-const majorMinor = (v: string): string => v.split('.').slice(0, 2).join('.');
+// The oldest minor whose saves still load: 0.4 (the art milestone) changed no state.
+const OLDEST_MINOR = 3;
+
+// A save loads in its own major, from OLDEST_MINOR up to the game's own minor, whatever the patch.
+function loads(saved: string, game: string): boolean {
+  const [major, minor] = saved.split('.').map(Number);
+  const [gameMajor, gameMinor] = game.split('.').map(Number);
+  return major === gameMajor && minor! >= OLDEST_MINOR && minor! <= gameMinor!;
+}
 
 const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-// A save from an earlier patch of this minor may lack fields added since: each key missing from
+// A save from an earlier version may lack fields added since: each key missing from
 // `loaded` is copied from `fresh`, recursing only where both sides are plain objects. null,
 // arrays and scalars stay as loaded (5 loaded shelves stay 5); fields added later to array
 // elements are read with a default in code instead.
@@ -29,7 +37,7 @@ export function serialize(state: GameState, version: string): string {
   return JSON.stringify(file);
 }
 
-// null on bad JSON, a wrong shape, or a save whose major.minor differs from `version`.
+// null on bad JSON, a wrong shape, or a save from a version that `version` does not load.
 export function deserialize(json: string, version: string): GameState | null {
   let file: unknown;
   try {
@@ -41,7 +49,7 @@ export function deserialize(json: string, version: string): GameState | null {
   const f = file as Partial<SaveFile>;
   if (typeof f.version !== 'string' || typeof f.state !== 'object' || f.state === null) return null;
   // A 0.1.x save (outdoor stall) is never migrated: the rule above turns it away.
-  if (majorMinor(f.version) !== majorMinor(version)) return null;
+  if (!loads(f.version, version)) return null;
   const seed = typeof f.state.seed === 'number' ? f.state.seed : 1;
   fillDefaults(f.state as unknown as Record<string, unknown>, createInitialState(seed) as unknown as Record<string, unknown>);
   return f.state;

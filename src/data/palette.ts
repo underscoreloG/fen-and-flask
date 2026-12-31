@@ -25,6 +25,15 @@ export const PALETTE = {
   panel: 0x2a2433,
   panellight: 0x40364d,
   night: 0x3a4a8a,
+  // Palette v2: light and ambient colors (src/data/lighting.ts).
+  lightwarm: 0xffb861,
+  lightfire: 0xff8033,
+  lightmoon: 0x6b8ff2,
+  lightsun: 0xffedb8,
+  lightglow: 0x4df2e6,
+  ambnight: 0x8585b3,
+  ambdusk: 0x9e94c7,
+  ambshop: 0xd1cccc,
 } as const satisfies Record<string, number>;
 
 export type Token = keyof typeof PALETTE;

@@ -10,6 +10,7 @@ import { APP_VERSION } from '../../data/version';
 import { closePanel, openPanel, startGame, type Session } from '../../input/session';
 import { clear, store } from '../../save/save';
 import { addText } from '../font';
+import { canLight } from '../light';
 import { catalogPanel } from '../ui/catalogPanel';
 import { cheatPanel } from '../ui/cheats';
 import { confirmPanel, UI_DEPTH, type Panel } from '../ui/confirm';
@@ -48,11 +49,13 @@ export class UIScene extends Phaser.Scene {
   private toasts!: Toasts;
   private tint!: Phaser.GameObjects.Rectangle;
   private night!: Phaser.GameObjects.Rectangle;
+  private readonly light: boolean;
 
-  constructor(session: Session, audio: GameAudio) {
+  constructor(session: Session, audio: GameAudio, light: boolean) {
     super('ui');
     this.session = session;
     this.audio = audio;
+    this.light = light;
   }
 
   create(): void {
@@ -88,7 +91,8 @@ export class UIScene extends Phaser.Scene {
 
   update(): void {
     this.hud.update();
-    this.tint.setVisible(this.session.state.phase === 'evening');
+    // The light pass makes its own evening; the tint is for a game without it.
+    this.tint.setVisible(this.session.state.phase === 'evening' && !canLight(this, this.light));
     const intents = this.session.intents;
     this.audio.wake(intents);
     // M works everywhere, every panel included.

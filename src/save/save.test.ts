@@ -52,13 +52,13 @@ function busyShop(): GameState {
 describe('save', () => {
   it('deserialize(serialize(s)) deep-equals s', () => {
     const s = played();
-    expect(deserialize(serialize(s, '0.2.0'), '0.2.0')).toEqual(s);
+    expect(deserialize(serialize(s, '0.4.0'), '0.4.0')).toEqual(s);
   });
 
   it('a stocked shelf and a queued customer survive the round trip, and both copies step on identically', () => {
     const a = busyShop();
     expect(a.shop.shelves[0]!.item).toBe('tonic');
-    const b = deserialize(serialize(a, '0.2.0'), '0.2.0')!;
+    const b = deserialize(serialize(a, '0.4.0'), '0.4.0')!;
     expect(b).toEqual(a);
     for (let i = 0; i < 600; i++) {
       const f = i === 10 ? cmd({ type: 'RingUp' }) : neutralFrame();
@@ -71,7 +71,7 @@ describe('save', () => {
 
   it('a loaded state and the original, stepped through the same 600 frames, end byte-identical', () => {
     const a = played();
-    const b = deserialize(serialize(a, '0.2.0'), '0.2.0')!;
+    const b = deserialize(serialize(a, '0.4.0'), '0.4.0')!;
     for (let i = 0; i < 600; i++) {
       step(a, script(i + 1000));
       step(b, script(i + 1000));
@@ -79,12 +79,17 @@ describe('save', () => {
     expect(JSON.stringify(b)).toBe(JSON.stringify(a));
   });
 
-  it('a save from another major.minor is ignored (0.1.3 by 0.2.0, the outdoor-stall saves); another patch loads', () => {
+  it('loads from 0.3 up to the minor of the game: older, newer and other majors are ignored', () => {
     const s = createInitialState(1);
-    expect(deserialize(serialize(s, '0.1.3'), '0.2.0')).toBeNull();
-    expect(deserialize(serialize(s, '0.2.0'), '0.1.3')).toBeNull();
-    expect(deserialize(serialize(s, '1.2.0'), '0.2.0')).toBeNull();
-    expect(deserialize(serialize(s, '0.2.4'), '0.2.0')).toEqual(s);
+    expect(deserialize(serialize(s, '0.3.4'), '0.4.0')).toEqual(s);
+    expect(deserialize(serialize(s, '0.4.4'), '0.4.0')).toEqual(s);
+    // The outdoor-stall saves.
+    expect(deserialize(serialize(s, '0.1.3'), '0.4.0')).toBeNull();
+    expect(deserialize(serialize(s, '0.2.1'), '0.4.0')).toBeNull();
+    expect(deserialize(serialize(s, '0.5.0'), '0.4.0')).toBeNull();
+    expect(deserialize(serialize(s, '0.4.0'), '0.3.4')).toBeNull();
+    expect(deserialize(serialize(s, '1.4.0'), '0.4.0')).toBeNull();
+    expect(deserialize(serialize(s, 'x'), '0.4.0')).toBeNull();
   });
 
   it('catalog ids, owned and pending, survive the round trip; a 0.2.1 save is ignored by 0.3.0', () => {
@@ -94,7 +99,7 @@ describe('save', () => {
     const b = deserialize(serialize(s, APP_VERSION), APP_VERSION)!;
     expect(b).toEqual(s);
     expect(b.catalog).toEqual({ owned: ['shelf5', 'sickle'], pending: ['shelf6'] });
-    expect(APP_VERSION).toBe('0.3.4');
+    expect(APP_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
     expect(deserialize(serialize(createInitialState(1), '0.2.1'), APP_VERSION)).toBeNull();
   });
 
@@ -179,8 +184,8 @@ describe('save', () => {
   });
 
   it('garbage and wrong shapes return null', () => {
-    for (const bad of ['', '{', 'not json', 'null', '42', '"x"', '[]', '{"version":"0.2.0"}', '{"state":{}}', '{"version":1,"state":{}}']) {
-      expect(deserialize(bad, '0.2.0'), bad).toBeNull();
+    for (const bad of ['', '{', 'not json', 'null', '42', '"x"', '[]', '{"version":"0.4.0"}', '{"state":{}}', '{"version":1,"state":{}}']) {
+      expect(deserialize(bad, '0.4.0'), bad).toBeNull();
     }
   });
 });
