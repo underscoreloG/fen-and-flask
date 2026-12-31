@@ -1,6 +1,6 @@
 # Fen & Flask (working title) - status
-Phase: 4 (M3 build: WP16 running)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-31
-Next action: verify and merge WP16 (worktree ../fen-and-flask-wt/wp16, branch wp/16-outdoor), gate, ship v0.4.3, send the before and after pictures, then ask the user before starting WP17. The brain is a forked session on Opus 5.6. Brain runs npm run art with ART_PYTHON set to ../pixel-mcp-test/scripts/venv/Scripts/python.exe.
+Phase: 4 (M3 build: WP16 shipped, waiting for the user before WP17)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-31
+Next action: ask the user whether to start WP17 (icons, HUD, panels, title; v0.4.4, ends on look gate 3); do not start it unasked. Brain runs npm run art with ART_PYTHON set to ../pixel-mcp-test/scripts/venv/Scripts/python.exe.
 
 Idea: a cozy top-down pixel game where you run a potion stall at the edge of a marsh: gather, brew, sell at your own prices, sleep, buy more land.
 
@@ -32,7 +32,7 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 | WP | Status | Dispatch | Model | Agent/session id | Branch | Notes |
 |---|---|---|---|---|---|---|
 | WP17 Icons, HUD, panels, title (v0.4.4) | todo | subagent | opus high | | | |
-| WP16 Outdoor marsh (v0.4.3) | running | subagent | opus high | | wp/16-outdoor | |
+| WP16 Outdoor marsh (v0.4.3) | merged a3ffb0e, shipped v0.4.3 | subagent | opus high | | wp/16-outdoor | 316 tests; 109 frames, public/art 35.8 KB; 4 look rounds; 3 new scenes, 11 in all; CCR 1 applied (mirrored grass, sparser variants); weakest: grass_2 marks still repeat a little, reed fringe regular along the north shore, mint least distinct in the evening |
 | WP15 Characters (v0.4.2) | merged 9568bd4, shipped v0.4.2 | subagent | opus high | | wp/15-characters | 316 tests; 78 frames, public/art 26.5 KB; 5 look rounds; weakest: herbalist from behind (white hair reads as a beard), then the toads' blink frame; pictures art/ref/wp15_gate.png and wp15_characters_sheet.png |
 | WP14 Art pipeline + shop interior (v0.4.1) | merged 891bbf2, shipped v0.4.1 | subagent | opus high | | wp/14-art-interior | 316 tests; 17 frames + shop_bg, public/art 12.9 KB; A/B 1.93, C 0.90; 5 look rounds; picture art/ref/wp14_gate.png |
 | WP13 Light and atmosphere (v0.4.0) | merged 3fd4765, shipped v0.4.0 | subagent | opus high | | wp/13-light | 306 tests; A/B 1.85, C 0.89, D 13.6 vs 47.6; front lantern radius 102, day door 96 (tuned); headless real GPU about 141 fps lit and unlit |
@@ -101,3 +101,5 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 - 2026-12-31 What WP13 cannot fix (WP14): back room reads red-brown not blue stone, hearth_glow is a hard-edged ring under a brewing cauldron, windows look like day in the evening, lantern cores are more neutral than the target (multiply clamps at white).
 - 2026-12-31 WP14 notes: a family is a module with EXPECTED, family and previews(), listed in MODULES in art/build.py (how-to in art/README.md); new frame names also go in NEW_FRAMES in art.test.ts; after npm run art the first shot must build (dist/ holds a copy of the art); shop_bg uses one random seed, so editing planks or flagstones reshuffles later details. Day shop is darker than with the old art (whole room 70 vs 82) because of the near-black wall tops of the approved picture; lighten wall_top in art/lib/materials.py if the user finds the day too dark. Tables share one cloth colour (one shelf frame).
 - 2026-12-31 WP15 notes: two extra scenarios, shop-crowd (4 types, 3 directions, 4 reactions, toads) and world-creatures; both CCRs (README lines) applied by the brain. Player coat is one step lighter than the code sprite (it sank into the flagstones). The walk was judged as frames side by side, never moving; swing frames never seen in a game shot.
+- 2026-12-31 WP16 gate by the brain: verify, art check and all 11 scenes green on the final code; day lit equals unlit, evening lit 0.49/0.59/0.77 of unlit; a 9-day bot run in the pane harvested all 5 node types, planted, grew and picked beds and bought the east plot, no console error. Pictures art/ref/wp16_before_after_day.png and _evening.png. Not done: a walk by hand, frame rate in a visible window. Plainest thing left outdoors: the locked plot's fog, a flat dark rectangle (out of scope for WP16 and WP17).
+- 2026-12-31 Screenshot tool uses Chrome first on Windows (219b888): headless Edge pages filled the user's Alt+Tab list. Whether Chrome keeps the list clean is not confirmed; the user was asked to look.

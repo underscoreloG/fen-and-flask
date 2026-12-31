@@ -66,3 +66,7 @@ None.
 ## Out of scope
 
 New tile kinds or variants (they need render code), animated grass, weather, a day-to-evening transition, plot fog styling, any change under `src/` other than `src/data/lighting.ts` and `src/render/lightPlan.test.ts`.
+
+## As built (2026-12-31)
+
+CCR 1 applied by the brain in `GameScene.drawGround`: half the grass tiles are mirrored left to right by hash, and the variant weights are now `grass_0` seven in ten, `grass_1` one, `grass_2` two, because the marks still read as a pattern. Light numbers: `lights.hutDoor` radius 84 at 0.85, `lights.glowcaps` radius 30 at 0.5, 12 fireflies.

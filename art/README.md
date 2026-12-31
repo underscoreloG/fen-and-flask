@@ -55,3 +55,5 @@ Stack the decorator to draw several frames with one function; extra arguments go
 - At 16 px, a table is a pale top, a dark front and legs with a gap between them. A cloth that covers the whole front reads as an armchair.
 - Dither between neighbours on a ramp. Bright dots on a dark floor read as a screen door.
 - Check where the game draws over a sprite (goods, count pips, till flash, glows) before placing detail there.
+- `waterlight` is as bright as `grass`: use it for damp ground.
+- A mark on a ground variant ends inside its tile, because the neighbour may be another variant or mirrored.

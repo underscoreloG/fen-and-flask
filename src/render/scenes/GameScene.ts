@@ -66,7 +66,7 @@ const STRUCTURE_FRAME: Record<StructureKind, string> = {
 };
 
 // Weighted variety so the ground never reads as a flat fill.
-const GRASS_FRAMES = ['grass_0', 'grass_0', 'grass_0', 'grass_0', 'grass_0', 'grass_1', 'grass_1', 'grass_2', 'grass_2', 'grass_2'];
+const GRASS_FRAMES = ['grass_0', 'grass_0', 'grass_0', 'grass_0', 'grass_0', 'grass_0', 'grass_0', 'grass_1', 'grass_2', 'grass_2'];
 const ROAD_FRAMES = ['road_0', 'road_1'];
 const PLANK_FRAMES = ['floor_0', 'floor_0', 'floor_1', 'floor_2'];
 const STONE_FRAMES = ['floor_back_0', 'floor_back_1'];
@@ -258,8 +258,11 @@ export class GameScene extends Phaser.Scene {
           continue;
         }
         const local = ty - plotOrigin(plot.gx, plot.gy).y;
-        const frame = local === roadRow ? pick(ROAD_FRAMES, tx, ty) : pick(GRASS_FRAMES, tx, ty);
-        this.add.image(px, py, ATLAS, frame).setOrigin(0, 0).setDepth(DEPTH.ground);
+        const road = local === roadRow;
+        const frame = road ? pick(ROAD_FRAMES, tx, ty) : pick(GRASS_FRAMES, tx, ty);
+        // Half the grass is mirrored, so that its marks do not line up in a grid.
+        const mirrored = !road && ((tileHash(tx, ty) >>> 8) & 1) === 1;
+        this.add.image(px, py, ATLAS, frame).setOrigin(0, 0).setFlipX(mirrored).setDepth(DEPTH.ground);
       }
     }
   }

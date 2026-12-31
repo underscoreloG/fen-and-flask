@@ -561,7 +561,7 @@ def variant(names, x, y):
 def previews(frames, screens):
     """12x8 tiles: a small island with every piece of shore, by day and at dusk."""
     field = Image.new('RGBA', (12 * T, 8 * T))
-    grass = ['grass_0'] * 5 + ['grass_1'] * 2 + ['grass_2'] * 3
+    grass = ['grass_0'] * 7 + ['grass_1'] + ['grass_2'] * 2
     side = {(0, 0): 'shore_corner_tl', (11, 0): 'shore_corner_tr', (0, 7): 'bank_corner_bl', (11, 7): 'bank_corner_br'}
     for y in range(8):
         for x in range(12):
