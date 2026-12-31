@@ -1,5 +1,35 @@
 {
  "frames": {
+  "bubble_delighted": {
+   "x": 224,
+   "y": 59,
+   "w": 12,
+   "h": 12
+  },
+  "bubble_grumbling": {
+   "x": 237,
+   "y": 59,
+   "w": 12,
+   "h": 12
+  },
+  "bubble_happy": {
+   "x": 250,
+   "y": 59,
+   "w": 12,
+   "h": 12
+  },
+  "bubble_refuses": {
+   "x": 263,
+   "y": 59,
+   "w": 12,
+   "h": 12
+  },
+  "bubble_wait": {
+   "x": 177,
+   "y": 59,
+   "w": 12,
+   "h": 14
+  },
   "catalog": {
    "x": 99,
    "y": 1,
@@ -7,26 +37,26 @@
    "h": 24
   },
   "cauldron_0": {
-   "x": 216,
-   "y": 1,
+   "x": 322,
+   "y": 34,
    "w": 16,
    "h": 20
   },
   "cauldron_1": {
-   "x": 233,
-   "y": 1,
+   "x": 339,
+   "y": 34,
    "w": 16,
    "h": 20
   },
   "cauldron_idle": {
-   "x": 250,
-   "y": 1,
+   "x": 356,
+   "y": 34,
    "w": 16,
    "h": 20
   },
   "cot": {
-   "x": 267,
-   "y": 1,
+   "x": 373,
+   "y": 34,
    "w": 32,
    "h": 20
   },
@@ -37,40 +67,316 @@
    "h": 25
   },
   "crate": {
-   "x": 300,
-   "y": 1,
+   "x": 406,
+   "y": 34,
    "w": 16,
    "h": 16
   },
-  "doormat": {
-   "x": 317,
-   "y": 1,
-   "w": 16,
-   "h": 16
-  },
-  "hearth_glow": {
+  "customer_courier_down_0": {
    "x": 116,
    "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_courier_down_1": {
+   "x": 133,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_courier_side_0": {
+   "x": 150,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_courier_side_1": {
+   "x": 167,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_courier_up_0": {
+   "x": 184,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_courier_up_1": {
+   "x": 201,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_haggler_down_0": {
+   "x": 218,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_haggler_down_1": {
+   "x": 235,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_haggler_side_0": {
+   "x": 252,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_haggler_side_1": {
+   "x": 269,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_haggler_up_0": {
+   "x": 286,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_haggler_up_1": {
+   "x": 303,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_herbalist_down_0": {
+   "x": 320,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_herbalist_down_1": {
+   "x": 337,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_herbalist_side_0": {
+   "x": 354,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_herbalist_side_1": {
+   "x": 371,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_herbalist_up_0": {
+   "x": 388,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_herbalist_up_1": {
+   "x": 405,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_traveller_down_0": {
+   "x": 422,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_traveller_down_1": {
+   "x": 439,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_traveller_side_0": {
+   "x": 456,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_traveller_side_1": {
+   "x": 473,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_traveller_up_0": {
+   "x": 490,
+   "y": 1,
+   "w": 16,
+   "h": 24
+  },
+  "customer_traveller_up_1": {
+   "x": 1,
+   "y": 34,
+   "w": 16,
+   "h": 24
+  },
+  "doormat": {
+   "x": 423,
+   "y": 34,
+   "w": 16,
+   "h": 16
+  },
+  "face_courier": {
+   "x": 310,
+   "y": 59,
+   "w": 8,
+   "h": 8
+  },
+  "face_haggler": {
+   "x": 319,
+   "y": 59,
+   "w": 8,
+   "h": 8
+  },
+  "face_herbalist": {
+   "x": 328,
+   "y": 59,
+   "w": 8,
+   "h": 8
+  },
+  "face_traveller": {
+   "x": 337,
+   "y": 59,
+   "w": 8,
+   "h": 8
+  },
+  "hearth_glow": {
+   "x": 18,
+   "y": 34,
    "w": 48,
    "h": 24
   },
   "mortar": {
-   "x": 334,
-   "y": 1,
+   "x": 440,
+   "y": 34,
    "w": 16,
    "h": 16
   },
   "mortar_stone": {
-   "x": 351,
-   "y": 1,
+   "x": 457,
+   "y": 34,
    "w": 16,
    "h": 16
   },
+  "mudlet_0": {
+   "x": 276,
+   "y": 59,
+   "w": 16,
+   "h": 12
+  },
+  "mudlet_1": {
+   "x": 293,
+   "y": 59,
+   "w": 16,
+   "h": 12
+  },
   "order_board": {
-   "x": 165,
-   "y": 1,
+   "x": 67,
+   "y": 34,
    "w": 16,
    "h": 24
+  },
+  "player_down_0": {
+   "x": 84,
+   "y": 34,
+   "w": 16,
+   "h": 24
+  },
+  "player_down_1": {
+   "x": 101,
+   "y": 34,
+   "w": 16,
+   "h": 24
+  },
+  "player_down_swing": {
+   "x": 118,
+   "y": 34,
+   "w": 16,
+   "h": 24
+  },
+  "player_down_swing_copper": {
+   "x": 135,
+   "y": 34,
+   "w": 16,
+   "h": 24
+  },
+  "player_side_0": {
+   "x": 152,
+   "y": 34,
+   "w": 16,
+   "h": 24
+  },
+  "player_side_1": {
+   "x": 169,
+   "y": 34,
+   "w": 16,
+   "h": 24
+  },
+  "player_side_swing": {
+   "x": 186,
+   "y": 34,
+   "w": 16,
+   "h": 24
+  },
+  "player_side_swing_copper": {
+   "x": 203,
+   "y": 34,
+   "w": 16,
+   "h": 24
+  },
+  "player_up_0": {
+   "x": 220,
+   "y": 34,
+   "w": 16,
+   "h": 24
+  },
+  "player_up_1": {
+   "x": 237,
+   "y": 34,
+   "w": 16,
+   "h": 24
+  },
+  "player_up_swing": {
+   "x": 254,
+   "y": 34,
+   "w": 16,
+   "h": 24
+  },
+  "player_up_swing_copper": {
+   "x": 271,
+   "y": 34,
+   "w": 16,
+   "h": 24
+  },
+  "react_delighted": {
+   "x": 346,
+   "y": 59,
+   "w": 8,
+   "h": 8
+  },
+  "react_grumbling": {
+   "x": 355,
+   "y": 59,
+   "w": 8,
+   "h": 8
+  },
+  "react_happy": {
+   "x": 364,
+   "y": 59,
+   "w": 8,
+   "h": 8
+  },
+  "react_refuses": {
+   "x": 373,
+   "y": 59,
+   "w": 8,
+   "h": 8
   },
   "rug": {
    "x": 1,
@@ -79,28 +385,88 @@
    "h": 32
   },
   "shelf": {
-   "x": 368,
-   "y": 1,
+   "x": 474,
+   "y": 34,
    "w": 16,
    "h": 16
   },
   "sign_closed": {
-   "x": 182,
-   "y": 1,
+   "x": 288,
+   "y": 34,
    "w": 16,
    "h": 24
   },
   "sign_open": {
-   "x": 199,
-   "y": 1,
+   "x": 305,
+   "y": 34,
    "w": 16,
    "h": 24
   },
   "till_flash": {
-   "x": 385,
-   "y": 1,
+   "x": 382,
+   "y": 59,
    "w": 10,
    "h": 5
+  },
+  "toad_basket2_0": {
+   "x": 1,
+   "y": 59,
+   "w": 26,
+   "h": 16
+  },
+  "toad_basket2_1": {
+   "x": 28,
+   "y": 59,
+   "w": 26,
+   "h": 16
+  },
+  "toad_basket_0": {
+   "x": 55,
+   "y": 59,
+   "w": 26,
+   "h": 16
+  },
+  "toad_basket_1": {
+   "x": 82,
+   "y": 59,
+   "w": 26,
+   "h": 16
+  },
+  "toad_counter2_0": {
+   "x": 109,
+   "y": 59,
+   "w": 16,
+   "h": 16
+  },
+  "toad_counter2_1": {
+   "x": 126,
+   "y": 59,
+   "w": 16,
+   "h": 16
+  },
+  "toad_counter_0": {
+   "x": 190,
+   "y": 59,
+   "w": 16,
+   "h": 14
+  },
+  "toad_counter_1": {
+   "x": 207,
+   "y": 59,
+   "w": 16,
+   "h": 14
+  },
+  "toad_garden_0": {
+   "x": 143,
+   "y": 59,
+   "w": 16,
+   "h": 16
+  },
+  "toad_garden_1": {
+   "x": 160,
+   "y": 59,
+   "w": 16,
+   "h": 16
   }
  }
 }

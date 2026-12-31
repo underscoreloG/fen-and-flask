@@ -8,9 +8,9 @@ from pathlib import Path
 from lib import palette
 from lib.pack import pack
 from lib.preview import sheet
-from sprites import interior
+from sprites import characters, interior
 
-MODULES = [interior]
+MODULES = [interior, characters]
 
 
 def fail(message):
@@ -25,6 +25,20 @@ def check_pixels(name, im):
             fail(f'{at}: alpha {a} is neither 0 nor 255')
         if a == 255 and (r, g, b) not in known:
             fail(f'{at}: colour #{r:02x}{g:02x}{b:02x} is not in the palette')
+
+
+def check_characters(frames):
+    """The rules of specs/wp/WP15 on who may be plum and which frames must differ."""
+    plum = {palette.rgba(t) for t in ('plum0', 'plum1', 'plum', 'plumlight')}
+    for name, im in frames.items():
+        if name.startswith(('customer_', 'face_', 'toad_')) and plum & set(im.get_flattened_data()):
+            fail(f'{name} is plum: only creatures are')
+        if name.endswith('_0') and f'{name[:-1]}1' in frames and im.tobytes() == frames[f'{name[:-1]}1'].tobytes():
+            fail(f'{name} and {name[:-1]}1 are the same')
+        if name.endswith('_swing_copper'):
+            plain = frames[name.removesuffix('_copper')]
+            if im.tobytes() == plain.tobytes() or im.getchannel('A').tobytes() != plain.getchannel('A').tobytes():
+                fail(f'{name} must have the shape of the plain swing in other colours')
 
 
 def png(im):
@@ -68,6 +82,7 @@ def main():
     palette.load(args.palette)
 
     frames, screens = draw()
+    check_characters(frames)
     built = files(frames, screens)
     if files(*draw()) != built:
         fail('building twice gave different files: use random.Random with a fixed seed, no clock')
@@ -82,7 +97,11 @@ def main():
             short = module.__name__.split('.')[-1]
             sheet({n: frames[n] for n in module.EXPECTED}).save(args.preview / f'{short}_sheet.png')
             for name, im in module.previews(frames, screens).items():
-                im.save(args.preview / f'{name}.png')
+                if isinstance(im, tuple):  # (pictures, ms for each)
+                    steps, ms = im
+                    steps[0].save(args.preview / f'{name}.gif', save_all=True, append_images=steps[1:], duration=ms, loop=0)
+                else:
+                    im.save(args.preview / f'{name}.png')
 
 
 if __name__ == '__main__':

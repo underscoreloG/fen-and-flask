@@ -26,6 +26,8 @@ export const scenario = {
         __game.step(1);
       }
     })()`);
+    // Types are rolled; the picture is there to tell them apart.
+    await page.ev("__game.state.shop.customers.forEach((c, i) => { c.type = ['courier', 'herbalist', 'haggler', 'traveller'][i % 4]; })");
     // The effects of the ticks just run.
     await page.sleep(500);
     const measures = {
@@ -37,12 +39,13 @@ export const scenario = {
       wallOverlap: await page.snap(162, 65, 8, 8),
       surround: await page.snap(0, 200, 8, 8),
     };
-    const staged = await shopState(page);
+    const staged = { ...(await shopState(page)), types: await page.ev('[...new Set(__game.state.shop.customers.map((c) => c.type))]') };
     assertStaged(staged, {
       'area shop': staged.area === 'shop',
       'phase evening': staged.phase === 'evening',
       'an open shop': staged.shop === 'open',
       'at least 2 customers': staged.customers >= 2,
+      '2 customer types': staged.types.length >= 2,
       '4 stocked tables': staged.tablesStocked === 4,
       'one brew running': staged.brewing === 1,
       'the player at (3,9) facing up': staged.tile.join() === '3,9' && staged.facing === 'up',
