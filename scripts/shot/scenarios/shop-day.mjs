@@ -11,6 +11,7 @@ export const scenario = {
     await waitForToasts(page);
     const staged = await shopState(page);
     assertStaged(staged, { 'area shop': staged.area === 'shop', 'phase day': staged.phase === 'day', '4 stocked tables': staged.tablesStocked === 4 });
-    return { staged, measures: {} };
+    // wallOverlap unlit is the baseline for the same patch in shop-evening (specs/wp/WP13).
+    return { staged, measures: { frame: await page.snap(0, 0, 480, 270), wallOverlap: await page.snap(162, 65, 8, 8) } };
   },
 };

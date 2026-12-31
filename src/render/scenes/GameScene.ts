@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { SHOP_LAYOUT, TOAD_SPOTS, type StructureKind } from '../../data/content';
 import type { GameEvent } from '../../core/events';
 import { creatureDef } from '../../core/creatures';
-import type { Area, CreatureState, NodeState, PickupState } from '../../core/state';
+import type { Area, CreatureState, GameState, NodeState, Phase, PickupState } from '../../core/state';
+import { LIGHTING } from '../../data/lighting';
 import { PALETTE } from '../../data/palette';
 import { ticks, TUNING } from '../../data/tuning';
 import {
@@ -30,7 +31,10 @@ import { owns } from '../../core/catalog';
 import { patienceTicks, shelfCapacity, SHELVES, type Customer } from '../../core/shop';
 import { isCauldron, STATION_KINDS, STATION_STRUCTURES, unitTicks, type StationKind } from '../../core/stations';
 import type { DeviceReader } from '../../input/devices';
+import { Ambient } from '../ambient';
 import { Fx } from '../fx';
+import { canLight, createLightLayer, type LightLayer } from '../light';
+import { planLights, type LightPlan } from '../lightPlan';
 import { ATLAS } from '../sprites/generate';
 import { BACK_WALL } from '../sprites/interior';
 import { SPRITES } from '../sprites/index';
@@ -38,10 +42,11 @@ import { TILL_KEYS_AT } from '../sprites/toads';
 import { pump, type Session } from '../../input/session';
 
 // Draw order: flat ground layers below everything that stands; standing things sort by their
-// feet (depth = world y of the feet), fog covers the outdoor world, and bubbles, bars and
-// particles sit on top of everything, the interior (which lies below the world) included.
+// feet (depth = world y of the feet), fog covers the outdoor world, and carried items and hit
+// particles sit on top of everything, the interior (which lies below the world) included. The
+// light pass comes above that, and above it the bubbles and bars, which must stay readable.
 const TOP = (SHOP_TY + SHOP_H + 1) * TILE;
-const DEPTH = { water: -5, ground: -4, shore: -3, flat: -2, shadow: -1, fog: WORLD_H + 1, top: TOP };
+const DEPTH = { water: -5, ground: -4, shore: -3, flat: -2, shadow: -1, fog: WORLD_H + 1, top: TOP, overlay: TOP + LIGHTING.depth.overlay };
 
 const STRUCTURE_FRAME: Record<StructureKind, string> = {
   hut: 'hut',
@@ -114,7 +119,7 @@ export class GameScene extends Phaser.Scene {
   private fx!: Fx;
   private swingUntil = -Infinity;
   private fogs: { gx: number; gy: number; rect: Phaser.GameObjects.Rectangle }[] = [];
-  // Progress bars over busy stations, shelf pips and patience bars, redrawn every frame.
+  // Progress bars over busy stations and patience bars, redrawn every frame.
   private bars!: Phaser.GameObjects.Graphics;
   // Shelf count pips, just in front of each table (one layer per table, sorted with it).
   private pips: Phaser.GameObjects.Graphics[] = [];
@@ -128,11 +133,17 @@ export class GameScene extends Phaser.Scene {
   private toads: { spot: keyof typeof TOAD_SPOTS; img: Phaser.GameObjects.Image; shadow: Phaser.GameObjects.Image | null; y: number }[] = [];
   private tillFlash!: Phaser.GameObjects.Image;
   private toadRangAt = -Infinity;
+  // The light pass (specs/wp/WP13); null with ?light=0 or on the canvas renderer.
+  private readonly light: boolean;
+  private lighting: { layer: LightLayer; ambient: Ambient } | null = null;
+  private plan: LightPlan | null = null;
+  private planFor: { state: GameState; area: Area; phase: Phase; until: number } | null = null;
 
-  constructor(session: Session, reader: DeviceReader) {
+  constructor(session: Session, reader: DeviceReader, light: boolean) {
     super('game');
     this.session = session;
     this.reader = reader;
+    this.light = light;
   }
 
   create(): void {
@@ -140,7 +151,7 @@ export class GameScene extends Phaser.Scene {
     this.drawInterior();
     this.drawStructures();
     this.drawFog();
-    this.bars = this.add.graphics().setDepth(DEPTH.top);
+    this.bars = this.add.graphics().setDepth(DEPTH.overlay);
     this.pips = SHELVES.map((t) => this.add.graphics().setDepth(t.y + t.h + 1));
     const crate = shopTileCenter(SHOP_LAYOUT.crate.x, SHOP_LAYOUT.crate.y);
     this.crate = this.add.image(crate.x, crate.y + TILE / 2, ATLAS, 'crate').setOrigin(0.5, 1).setDepth(crate.y + TILE / 2).setVisible(false);
@@ -153,6 +164,11 @@ export class GameScene extends Phaser.Scene {
     this.syncPlayer();
     this.syncEntities();
     this.syncCamera();
+    if (canLight(this, this.light)) {
+      const layer = createLightLayer(this, DEPTH.top);
+      this.lighting = { layer, ambient: new Ambient(this, DEPTH.top) };
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => layer.destroy());
+    }
 
     this.scene.launch('ui');
   }
@@ -169,7 +185,24 @@ export class GameScene extends Phaser.Scene {
     this.syncWorld();
     this.syncShop();
     this.syncToads();
+    this.syncLight(delta);
     this.fx.update(delta);
+  }
+
+  // A change of area, phase or game is replanned at once; anything else (a brew, a table, a node)
+  // shows at the next flicker step, which keeps most frames free of new objects.
+  private syncLight(delta: number): void {
+    if (!this.lighting) return;
+    const { state } = this.session;
+    const { phase, player } = state;
+    const now = this.time.now;
+    const p = this.planFor;
+    if (!this.plan || !p || p.state !== state || p.area !== player.area || p.phase !== phase || now >= p.until) {
+      this.plan = planLights(state, true);
+      this.planFor = { state, area: player.area, phase, until: now + LIGHTING.flicker.everyMs };
+    }
+    this.lighting.layer.update(this.plan, now);
+    this.lighting.ambient.update(this.plan, state, delta);
   }
 
   // Fx first, while the views of things that just broke still exist; then the UI gets them.
@@ -539,7 +572,7 @@ export class GameScene extends Phaser.Scene {
     return {
       img: this.add.image(0, 0, ATLAS, 'customer_traveller_up_0').setOrigin(0.5, 1),
       shadow: this.add.image(0, 0, ATLAS, 'shadow_s').setAlpha(R.shadowAlpha).setDepth(DEPTH.shadow),
-      bubble: this.add.image(0, 0, ATLAS, 'bubble_wait').setOrigin(0.5, 1).setDepth(DEPTH.top).setVisible(false),
+      bubble: this.add.image(0, 0, ATLAS, 'bubble_wait').setOrigin(0.5, 1).setDepth(DEPTH.overlay).setVisible(false),
       item: this.add.image(0, 0, ATLAS, 'icon_tonic').setOrigin(0.5, 1).setDepth(DEPTH.top).setVisible(false),
       mode: null,
     };
@@ -570,13 +603,14 @@ export class GameScene extends Phaser.Scene {
       const head = bottom - v.img.height - V.bubbleLiftPx;
       // The look: the reaction pops up. Then the item rides over the head to the counter, where a
       // bone bubble shows it and a bar under it drains (ember in the last third).
+      // The item changes depth, and equal depths keep their last order: in the bubble it needs its own.
       if (c.mode === 'look' && c.reaction) {
         if (v.mode !== 'look') this.pop(v.bubble.setFrame(`bubble_${c.reaction}`));
         v.bubble.setVisible(true).setPosition(c.x, head);
         v.item.setVisible(false);
       } else if (c.holding && c.waited >= 0 && c.item) {
         v.bubble.setFrame('bubble_wait').setVisible(true).setScale(1).setPosition(c.x, head);
-        v.item.setFrame(`icon_${c.item}`).setVisible(true).setPosition(c.x, head - v.bubble.height + 1 + ICON);
+        v.item.setFrame(`icon_${c.item}`).setVisible(true).setPosition(c.x, head - v.bubble.height + 1 + ICON).setDepth(DEPTH.overlay + 1);
         const left = Math.max(0, 1 - c.waited / patienceTicks(c.type));
         const w = v.bubble.width;
         const x = Math.round(c.x - w / 2);
@@ -586,7 +620,7 @@ export class GameScene extends Phaser.Scene {
       } else if (c.holding && c.item) {
         const bob = Math.round(Math.sin(now / V.carryBobMs));
         v.bubble.setVisible(false);
-        v.item.setFrame(`icon_${c.item}`).setVisible(true).setPosition(c.x, head - V.carryLiftPx + bob);
+        v.item.setFrame(`icon_${c.item}`).setVisible(true).setPosition(c.x, head - V.carryLiftPx + bob).setDepth(DEPTH.top);
       } else {
         v.bubble.setVisible(false);
         v.item.setVisible(false);

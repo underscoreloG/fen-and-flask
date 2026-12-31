@@ -55,8 +55,8 @@ const game = new Phaser.Game({
   scene: [
     new BootScene(params.skipTitle, audio),
     new TitleScene(session, reader, audio),
-    new GameScene(session, reader),
-    new UIScene(session, audio),
+    new GameScene(session, reader, params.light),
+    new UIScene(session, audio, params.light),
   ],
 });
 

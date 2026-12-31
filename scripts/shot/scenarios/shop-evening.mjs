@@ -28,7 +28,15 @@ export const scenario = {
     })()`);
     // The effects of the ticks just run.
     await page.sleep(500);
-    const measures = { frame: await page.snap(0, 0, 480, 270), surround: await page.snap(0, 200, 8, 8) };
+    const measures = {
+      frame: await page.snap(0, 0, 480, 270),
+      // The light pass (specs/wp/WP13): the floor under a lantern, the floor away from any light, back
+      // wall where two pools overlap, and the dark around the room.
+      lanternFloor: await page.snap(240, 71, 16, 16),
+      darkFloor: await page.snap(272, 183, 16, 16),
+      wallOverlap: await page.snap(162, 65, 8, 8),
+      surround: await page.snap(0, 200, 8, 8),
+    };
     const staged = await shopState(page);
     assertStaged(staged, {
       'area shop': staged.area === 'shop',

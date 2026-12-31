@@ -1,18 +1,27 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CREATURES, CROPS, CUSTOMER_TYPES, GRIND_RECIPES, ITEMS, NODES, PLOTS, PLOT_LAYOUTS, SHOP_LAYOUT } from './content';
-import { PALETTE, hex } from './palette';
+import { PALETTE, TOKENS, hex } from './palette';
 import { ticks, TUNING } from './tuning';
 
 describe('palette', () => {
-  it('has exactly the 25 tokens and hex values of specs/design.md', () => {
-    const md = readFileSync(new URL('../../specs/design.md', import.meta.url), 'utf8');
-    const rows = [...md.matchAll(/^\|\s*([a-z]+)\s*\|\s*#([0-9a-f]{6})\s*\|/gim)].map((m) => [m[1], '#' + m[2]!.toLowerCase()]);
+  const md = readFileSync(new URL('../../specs/design.md', import.meta.url), 'utf8');
+  const rows = [...md.matchAll(/^\|\s*([a-z]+)\s*\|\s*#([0-9a-f]{6})\s*\|/gim)].map((m) => [m[1], '#' + m[2]!.toLowerCase()]);
+
+  it('has the 25 tokens and hex values of the first table of specs/design.md, and 8 more', () => {
     expect(rows.length).toBe(25);
-    expect(Object.keys(PALETTE).length).toBe(25);
+    expect(Object.keys(PALETTE).length).toBe(33);
     for (const [token, value] of rows) {
       expect(hex(token as keyof typeof PALETTE), token).toBe(value);
     }
+  });
+
+  it('every later token is in the Palette v2 table with the same hex', () => {
+    const v2 = md.slice(md.indexOf('### Palette v2'), md.indexOf('### Art pipeline'));
+    const first = new Set(rows.map(([token]) => token));
+    const later = TOKENS.filter((t) => !first.has(t));
+    expect(later).toHaveLength(8);
+    for (const t of later) expect(v2, t).toContain(`\`${t}\` ${hex(t)}`);
   });
 });
 
