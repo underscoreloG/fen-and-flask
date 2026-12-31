@@ -26,7 +26,7 @@ The build fails on a half-clear pixel, a colour outside the palette, a name used
 
 | File | What |
 |---|---|
-| `sprites/<family>.py` | One family: `EXPECTED` (its frame names), `family` (what it draws), `previews(frames, screens)` (extra pictures for our eyes, `{}` if none) |
+| `sprites/<family>.py` | One family: `EXPECTED` (its frame names), `family` (what it draws), `previews(frames, screens)` (extra pictures for our eyes, `{}` if none; a `(pictures, ms)` pair is saved as a gif) |
 | `lib/draw.py` | `rect`, `px`, `spr` (pixel map), `outline`, `threshold` (4x4 dither) |
 | `lib/materials.py` | Planks, flagstones, walls |
 | `lib/preview.py` | Enlarging, the labelled sheet, the game's light pass on a still picture |

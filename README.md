@@ -17,7 +17,7 @@ The shop is drawn by Python scripts in `art/` and built into `public/art/` with 
 
 ## Screenshots
 
-`npm run shot -- <scenario|all>` builds the game, stages a scene in a headless browser and writes `art/shots/<scenario>.png` (960x540) plus an entry in `art/shots/report.json`. Scenarios: `title`, `world-day`, `world-evening`, `shop-day`, `shop-evening`, `panel-catalog` (one file each in `scripts/shot/scenarios/`).
+`npm run shot -- <scenario|all>` builds the game, stages a scene in a headless browser and writes `art/shots/<scenario>.png` (960x540) plus an entry in `art/shots/report.json`. Scenarios: `title`, `world-day`, `world-evening`, `shop-day`, `shop-evening`, `panel-catalog`, `shop-crowd`, `world-creatures` (one file each in `scripts/shot/scenarios/`).
 
 - `--no-build` reuses `dist/`; `--out <png>` picks the file (one scenario only).
 - `--param key=value` adds to the page's query string and to the file name (`shop-evening.light-0.png`); repeat it for more.
