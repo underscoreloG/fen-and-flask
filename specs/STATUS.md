@@ -1,6 +1,6 @@
 # Fen & Flask (working title) - status
-Phase: 5 (M3 look gate 1: v0.4.0 shipped, waiting for the user's answer)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-31
-Next action: wait for the user's answer to look gate 1 (does the lit shop match the target, does it run smoothly on their PC) and to the prompt-visibility question. Yes -> dispatch WP14 (worktree ../fen-and-flask-wt/wp14, branch wp/14-art-interior; the worker creates art/.venv). Remarks -> a light tuning job first.
+Phase: 4 (M3 build: WP14 running)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-31
+Next action: verify and merge WP14 (worktree ../fen-and-flask-wt/wp14, branch wp/14-art-interior), gate, ship v0.4.1, then dispatch WP15 and stop at look gate 2 (characters). Brain runs npm run art with ART_PYTHON set to ../pixel-mcp-test/scripts/venv/Scripts/python.exe (Pillow 13.0.0).
 
 Idea: a cozy top-down pixel game where you run a potion stall at the edge of a marsh: gather, brew, sell at your own prices, sleep, buy more land.
 
@@ -25,6 +25,7 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 - 2026-12-29 PNG frames replace code sprites by name and size at boot; code sprites stay as the ?art=0 fallback. M3 changes no rule, layout or save field; v0.4.x loads v0.3.x saves.
 - 2026-12-31 WP15 fallback changed: no image generator (user rule: few third-party tools, none paid). A no at the gate means another code-drawn round, steered by the user's remarks.
 - 2026-12-31 The user approved the M3 plan ("Approve, build it"). All six WPs run as subagents.
+- 2026-12-31 Look gate 1 passed: the user answered "Yes, build shop art" on v0.4.0. Light numbers are frozen as built. The prompt-visibility question got no answer; do not raise it again unless they do.
 
 ## Work packages
 | WP | Status | Dispatch | Model | Agent/session id | Branch | Notes |
@@ -32,7 +33,7 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 | WP17 Icons, HUD, panels, title (v0.4.4) | todo | subagent | opus high | | | |
 | WP16 Outdoor marsh (v0.4.3) | todo | subagent | opus high | | | |
 | WP15 Characters (v0.4.2) | todo | subagent | opus high | | | look gate after it: keep or switch to generated characters |
-| WP14 Art pipeline + shop interior (v0.4.1) | todo | subagent | opus high | | | worker creates art/.venv (pip install pillow==13.0.0) |
+| WP14 Art pipeline + shop interior (v0.4.1) | running | subagent | opus high | | wp/14-art-interior | worker creates art/.venv (pip install pillow==13.0.0) |
 | WP13 Light and atmosphere (v0.4.0) | merged 3fd4765, shipped v0.4.0 | subagent | opus high | | wp/13-light | 306 tests; A/B 1.85, C 0.89, D 13.6 vs 47.6; front lantern radius 102, day door 96 (tuned); headless real GPU about 141 fps lit and unlit |
 | WP12 Look loop: npm run shot (no release) | merged e0b3139 | subagent | opus high | | wp/12-look-loop | 6 scenes ok in WebGL on the real GPU with no extra flag, about 30 s for all, leftovers 0 |
 | WP00 Foundation | merged | subagent | opus high | | wp/00-foundation | verify green (35 tests), browser: x 88 -> 178, no console error. CCRs accepted: clearLatches(latch), input/session.ts holds the loop |
