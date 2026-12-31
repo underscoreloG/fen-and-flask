@@ -67,10 +67,10 @@ Lights in the shop:
 
 | Source | Position (shop-local) | Evening: radius, colour, intensity | Day: radius, colour, intensity | Flicker |
 |---|---|---|---|---|
-| each `wall_lantern` col | (col x 16 + 8, 30) | 86, `lightwarm`, 0.7 | 40, `lightwarm`, 0.25 | yes |
+| each `wall_lantern` col | (col x 16 + 8, 30) | 102, `lightwarm`, 0.7 (86 as specced; widened in the build so the pools of lanterns 128 px apart join) | 40, `lightwarm`, 0.25 | yes |
 | each `wallb_lantern` col | (col x 16 + 8, 30) | 60, `lightwarm`, 0.7 | 40, `lightwarm`, 0.25 | yes |
 | till lamp | the centre of the till keys: the counter sprite's drawn top-left plus `TILL_KEYS_AT` plus (5, 2). With today's counter that is (56, 124) | 40, `lightwarm`, 0.45 | none | yes |
-| door | (120, 182) | 52, `lightmoon`, 0.6 | 60, `lightsun`, 0.5 | no |
+| door | (120, 182) | 52, `lightmoon`, 0.6 | 96, `lightsun`, 0.5 (60 as specced; widened to keep the day shop bright) | no |
 | each cauldron that exists, idle | (tile x 16 + 8, tile y 16 + 14) | 40, `lightfire`, 0.4 | same | yes |
 | each cauldron with a job running | same | 78, `lightfire`, 0.8, plus a second light 10 px higher: 20, `lightglow`, 0.5 | same | yes |
 | each table holding glowdraught (`count > 0`) | (tile x 16 + 8, tile y 16 - 2) | 20, `lightglow`, 0.5 | 20, `lightglow`, 0.3 | no |
@@ -135,3 +135,7 @@ None.
 ## Out of scope
 
 New sprites or any change to existing sprite pixels (WP14 on). Light blocked by walls. Normal maps, Phaser's Light2D pipeline, bloom or blur post effects. A lights toggle in the pause menu. Day-to-evening colour transitions outdoors. Any change in `src/core/**`.
+
+## As built (2026-12-31)
+
+Numbers tuned in the look loop; `src/data/lighting.ts` is the truth: front lantern radius 102, day door radius 96, mote alpha 0.9, steam alpha 0.7 at 16 px/s. The item inside a wait bubble sits at `topDepth + 14` (at equal depth Phaser keeps the old draw order). The light plan is rebuilt at once on a change of area, phase or game, otherwise every 120 ms. Stamping runs in the WebGL renderer's `render` event, after the camera has moved.
