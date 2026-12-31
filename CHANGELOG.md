@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.4.3 - 2026-12-31
+
+The marsh is redrawn: the third part of the new art.
+
+- The ground is a marsh and no longer a lawn: small pools with rushes, bare peat, tufts going to straw. The dark ovals that drew a grid are gone.
+- New water with a reed fringe along the north shore, an earth bank along the south one and lily pads at the corners.
+- New mint, glowcaps, reeds, stumps and ember plants, each with its own outline and color. Garden beds show at a glance what grows in them and whether it is ready.
+- A new hut: thatched roof, stone chimney, lit windows and an awning in the red of the shop's tablecloths. The signboard and the lantern from the catalog hang on it.
+- Evenings outdoors have a wider light at the hut door, slightly larger glowcap lights and more fireflies.
+- No rule changed. Saves load as they are.
+
 ## v0.4.2 - 2026-12-31
 
 The people and the creatures are redrawn: the second part of the new art.
