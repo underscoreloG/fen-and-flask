@@ -8,9 +8,9 @@ from pathlib import Path
 from lib import palette
 from lib.pack import pack
 from lib.preview import sheet
-from sprites import characters, interior
+from sprites import characters, interior, outdoor
 
-MODULES = [interior, characters]
+MODULES = [interior, characters, outdoor]
 
 
 def fail(message):
@@ -39,6 +39,17 @@ def check_characters(frames):
             plain = frames[name.removesuffix('_copper')]
             if im.tobytes() == plain.tobytes() or im.getchannel('A').tobytes() != plain.getchannel('A').tobytes():
                 fail(f'{name} must have the shape of the plain swing in other colours')
+
+
+def check_ground(frames):
+    """A dark pixel on the rim of a repeating tile draws the grid (specs/wp/WP16)."""
+    dark = {palette.rgba(t) for t in ('outline', 'ink', 'walltop')}
+    for name in ('grass_0', 'grass_1', 'grass_2', 'road_0', 'road_1', 'water_0', 'water_1'):
+        im = frames[name]
+        for y in range(im.height):
+            for x in range(im.width):
+                if (x in (0, im.width - 1) or y in (0, im.height - 1)) and im.getpixel((x, y)) in dark:
+                    fail(f'{name} at {x},{y}: a dark pixel on the rim of a ground tile')
 
 
 def png(im):
@@ -83,6 +94,7 @@ def main():
 
     frames, screens = draw()
     check_characters(frames)
+    check_ground(frames)
     built = files(frames, screens)
     if files(*draw()) != built:
         fail('building twice gave different files: use random.Random with a fixed seed, no clock')

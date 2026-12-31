@@ -58,9 +58,9 @@ export const LIGHTING = {
     brew: lamp(20, 'lightglow', 0.5, true),
     wareEvening: lamp(20, 'lightglow', 0.5, false),
     wareDay: lamp(20, 'lightglow', 0.3, false),
-    hutDoor: lamp(64, 'lightwarm', 0.7, true),
+    hutDoor: lamp(84, 'lightwarm', 0.85, true),
     hutLantern: lamp(80, 'lightwarm', 0.8, true),
-    glowcaps: lamp(24, 'lightglow', 0.45, false),
+    glowcaps: lamp(30, 'lightglow', 0.5, false),
   },
 
   shafts: {
@@ -117,5 +117,5 @@ export const LIGHTING = {
   // Steam rises from `lift` px above the pot's rim, embers from the fire.
   steam: { ...steam, colour: 'bone', jitter: 3, lift: 4 },
   embers: { ...embers, colour: 'emberhot', jitter: 4 },
-  fireflies: { count: 8, size: 2, colour: 'grasslight', speed: 6, turnMs: 1600, blinkMs: 1500, blinkOn: 0.5 },
+  fireflies: { count: 12, size: 2, colour: 'grasslight', speed: 6, turnMs: 1600, blinkMs: 1500, blinkOn: 0.5 },
 } as const;
