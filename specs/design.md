@@ -120,6 +120,8 @@ Target picture: `art/out/shop_lit.png` (drawn by `art/style_target.py`; `art/out
 5. **The floor is quiet, the walls are busy.** Floors: long planks or flagstones with sparse grain. Walls: shelves with jars, herbs, lanterns, windows.
 6. **Every stocked table shows its goods**, every flame flickers, every brew steams.
 
+The user's taste for 2D art, from other games made with them (2026-12-30, their words): people looked "too cubic", monster legs were "weird, long". So: people get rounded, bending bodies and faces, never boxes; animals get short, jointed legs. Most of the art they like is daylight: the day scenes stay bright, only the evening is dark.
+
 Readability rules 1, 2, 4 and 5 above still hold. Rule 3 becomes: creatures are the only plum **characters**; plum may appear on goods and cloth.
 
 ### Light model

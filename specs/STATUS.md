@@ -1,6 +1,6 @@
 # Fen & Flask (working title) - status
-Phase: 4 (M3 build: WP12 running)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-31
-Next action: verify and merge WP12 (worktree ../fen-and-flask-wt/wp12, branch wp/12-look-loop), then dispatch WP13. At the WP13 merge the brain updates the save sentence in specs/content.md. Stop for the user's look gate after WP13 ships as v0.4.0.
+Phase: 4 (M3 build: WP12 merged, WP13 running)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-31
+Next action: verify and merge WP13 (worktree ../fen-and-flask-wt/wp13, branch wp/13-light), update the save sentence in specs/content.md, browser gate (fps at least 55 in the visible pane), ship v0.4.0, then stop for the user's look gate.
 
 Idea: a cozy top-down pixel game where you run a potion stall at the edge of a marsh: gather, brew, sell at your own prices, sleep, buy more land.
 
@@ -23,7 +23,7 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 - 2026-12-29 Art tool: Pillow (pixel-mcp gave a byte-identical sprite in the earlier test and needs one call per rectangle). Python is art-only; built PNGs are committed.
 - 2026-12-29 M3 order: look loop, light on current sprites, pipeline + interior, characters, outdoors, UI. Light first because it gives most of the gain and ships before any sprite is redrawn.
 - 2026-12-29 PNG frames replace code sprites by name and size at boot; code sprites stay as the ?art=0 fallback. M3 changes no rule, layout or save field; v0.4.x loads v0.3.x saves.
-- 2026-12-29 Decided in advance: if the user says no at the WP15 gate, characters come from an image generator in the user's own account (prompt pack and import by workers).
+- 2026-12-31 WP15 fallback changed: no image generator (user rule: few third-party tools, none paid). A no at the gate means another code-drawn round, steered by the user's remarks.
 - 2026-12-31 The user approved the M3 plan ("Approve, build it"). All six WPs run as subagents.
 
 ## Work packages
@@ -33,8 +33,8 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 | WP16 Outdoor marsh (v0.4.3) | todo | subagent | opus high | | | |
 | WP15 Characters (v0.4.2) | todo | subagent | opus high | | | look gate after it: keep or switch to generated characters |
 | WP14 Art pipeline + shop interior (v0.4.1) | todo | subagent | opus high | | | worker creates art/.venv (pip install pillow==13.0.0) |
-| WP13 Light and atmosphere (v0.4.0) | todo | subagent | opus high | | | look gate after it: matches the target, fps on the user's PC |
-| WP12 Look loop: npm run shot (no release) | running | subagent | opus high | | wp/12-look-loop | |
+| WP13 Light and atmosphere (v0.4.0) | running | subagent | opus high | | wp/13-light | look gate after it: matches the target, fps on the user's PC |
+| WP12 Look loop: npm run shot (no release) | merged e0b3139 | subagent | opus high | | wp/12-look-loop | 6 scenes ok in WebGL on the real GPU with no extra flag, about 30 s for all, leftovers 0 |
 | WP00 Foundation | merged | subagent | opus high | | wp/00-foundation | verify green (35 tests), browser: x 88 -> 178, no console error. CCRs accepted: clearLatches(latch), input/session.ts holds the loop |
 | WP01 Gathering and combat | merged | subagent | opus high | | wp/01-gathering | verify green (60 tests); browser: 19 nodes, 2 mudlets, swing breaks a reedclump and the reed lands in inventory, no console error. CCR accepted: pickup.landTime 0.3 s |
 | WP02 Day, sleep, garden, save | merged | subagent | opus high | | wp/02-day-garden | verify green (87 tests). Browser: title renders, evening tint and clock show, sleep confirm panel opens and pauses the sim, no console error. Gate closed 2026-11-13 with real key presses: C at the door then YES gives day 2; C on a bed opens the picker and plants mint (garden bed1 mint:1, mint 2 -> 1) |
@@ -93,3 +93,5 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 - 2026-12-29 Pillow 13.0.0 exists only in ../pixel-mcp-test/scripts/venv (used for the study); the default Python has none. WP14 creates art/.venv.
 - 2026-12-29 M3 plan review (specs/REVIEW-2026-12-29.md): first pass 4 blockers + 24 rework, all fixed; recheck confirmed 27 of 28 fixes and found 1 blocker + 5 rework, fixed with the reviewer's own numbers. Main catches: additive stamps need an opaque ambient drawn first inside beginDraw/endDraw and a blend reset after; version and palette-count test pins; harness cleanup after a killed run; title_bg exempt from the palette check.
 - 2026-12-29 The art study worktree and branch art/style-target are removed (merged on main).
+- 2026-12-31 WP12 notes for later WPs: the CLI takes the picture after a scenario's run() returns; helpers are in scripts/shot/stage.mjs; two runs of one scene differ by about 0.1 per channel (customer types can differ), so compare with a tolerance; headless fps (140-183) is no proof of the visible-window budget; never run shot without --no-build and verify at the same time (both write dist/).
+- 2026-12-31 Question for the user at a gate: in another game they found the interaction prompt at the bottom of the screen "barely visible". Fen & Flask shows its hint ("C RING UP") at the bottom centre. Moving it onto the object is a layout change, outside M3 as planned; ask whether to add it to WP17.

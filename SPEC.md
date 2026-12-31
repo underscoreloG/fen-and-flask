@@ -59,9 +59,9 @@ Tool choice (settled 2026-12-29): Pillow. A test drew one sprite with pixel-mcp 
 
 Two switches stay for good: `?light=0` (no light pass) and `?art=0` (code-drawn sprites only).
 
-**Look gates** (the user answers): after WP13 "Does the lit shop in the real game match the target, and does it run smoothly on your PC?"; after WP15 "Are the characters good enough, or should they come from an image generator?"; after WP17 "Is this the look you wanted?".
+**Look gates** (the user answers): after WP13 "Does the lit shop in the real game match the target, and does it run smoothly on your PC?"; after WP15 "Are the characters good enough, or do they need another round?"; after WP17 "Is this the look you wanted?".
 
-Fallback decided in advance: if the WP15 gate says no, characters become a `user:<image generator>` job (prompt pack by a worker, images made by the user in their own account, import and palette remap by a worker). Nothing else in M3 depends on that choice.
+Fallback decided in advance (changed 2026-12-31: the user wants few third-party tools and none they pay for): if the WP15 gate says no, characters get another code-drawn round as a steered job, with the user's remarks quoted and the people rules of `specs/design.md` (rounded, bending bodies and faces, never boxes). No image generator. Nothing else in M3 depends on that round.
 
 ### Later (one line each, do not build)
 - M4 candidates: more plots and biomes with new ingredients and potions, more creatures, an unlock tree earned by doing, a late-game coin sink.
