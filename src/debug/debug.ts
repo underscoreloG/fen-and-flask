@@ -39,11 +39,50 @@ export interface DebugApi {
   bot(on: boolean): void;
   frames(n?: number): void;
   readonly version: string;
+  readonly renderer: 'webgl' | 'canvas';
+  fps(): number;
+  // True once the title or the game scene has been drawn (window.__game exists before that).
+  ready(): boolean;
+  // Mean color, 0-255 per channel, of a canvas region in internal pixels.
+  snap(x: number, y: number, w: number, h: number): Promise<Rgb>;
 }
 
-// runFrames drives n render frames by hand: a hidden browser pane throttles requestAnimationFrame,
-// so UI flows (panels, fades, key presses) cannot be checked through the live loop there.
-export function installDebug(session: Session, target: Window, runFrames: (n: number) => void = () => {}): DebugApi {
+export interface Rgb {
+  r: number;
+  g: number;
+  b: number;
+}
+
+// What the debug surface needs from the running Phaser game; main.ts provides it.
+export interface DebugView {
+  // Drives n render frames by hand: a hidden browser pane throttles requestAnimationFrame, so UI
+  // flows (panels, fades, key presses) cannot be checked through the live loop there.
+  runFrames(n: number): void;
+  renderer(): 'webgl' | 'canvas';
+  fps(): number;
+  ready(): boolean;
+  // One region of the next rendered frame, as an image.
+  grab(x: number, y: number, w: number, h: number): Promise<HTMLImageElement>;
+}
+
+function meanColor(image: HTMLImageElement): Rgb {
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const ctx = canvas.getContext('2d')!;
+  ctx.drawImage(image, 0, 0);
+  const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const sum = [0, 0, 0];
+  data.forEach((v, i) => {
+    if (i % 4 < 3) sum[i % 4]! += v;
+  });
+  const [r, g, b] = sum.map((v) => (v * 4) / data.length);
+  return { r: r!, g: g!, b: b! };
+}
+
+export function installDebug(session: Session, target: Window, view: DebugView): DebugApi {
+  // Phaser keeps one pending snapshot at a time: each snap waits for the one before.
+  let lastSnap: Promise<unknown> = Promise.resolve();
   const api: DebugApi = {
     get state() {
       return session.state;
@@ -82,9 +121,20 @@ export function installDebug(session: Session, target: Window, runFrames: (n: nu
       session.botOn = on;
     },
     frames(n = 1) {
-      runFrames(n);
+      view.runFrames(n);
     },
     version: APP_VERSION,
+    get renderer() {
+      return view.renderer();
+    },
+    fps: () => Math.round(view.fps() * 10) / 10,
+    ready: () => view.ready(),
+    snap(x, y, w, h) {
+      const mean = lastSnap.then(() => view.grab(x, y, w, h)).then(meanColor);
+      // A failed one must not block those after it.
+      lastSnap = mean.catch(() => {});
+      return mean;
+    },
   };
   (target as unknown as { __game: DebugApi }).__game = api;
   return api;

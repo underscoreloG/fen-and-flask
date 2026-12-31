@@ -11,4 +11,15 @@ npm run dev
 
 Then open http://localhost:5345. `npm run verify` runs the type check, boundary check, tests and build.
 
+## Screenshots
+
+`npm run shot -- <scenario|all>` builds the game, stages a scene in a headless browser and writes `art/shots/<scenario>.png` (960x540) plus an entry in `art/shots/report.json`. Scenarios: `title`, `world-day`, `world-evening`, `shop-day`, `shop-evening`, `panel-catalog` (one file each in `scripts/shot/scenarios/`).
+
+- `--no-build` reuses `dist/`; `--out <png>` picks the file (one scenario only).
+- `--param key=value` adds to the page's query string and to the file name (`shop-evening.light-0.png`); repeat it for more.
+- `--allow-canvas` accepts a browser without WebGL.
+- It uses Edge on Windows, Chrome, Chromium or Edge elsewhere; `SHOT_BROWSER` (an absolute path) overrides.
+
+`all` takes about 30 seconds here; give it a timeout of several minutes. Exit codes: 0 ok, 1 a scenario failed, 2 no browser, 3 browser processes left behind. If a run is killed, the next one cleans up after it.
+
 Sounds are CC0 recordings, credited in [public/audio/CREDITS.md](public/audio/CREDITS.md). Changes are in [CHANGELOG.md](CHANGELOG.md).
