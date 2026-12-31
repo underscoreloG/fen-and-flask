@@ -1,6 +1,6 @@
 # Fen & Flask (working title) - status
-Phase: 4 (M3 build: WP12 merged, WP13 running)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-31
-Next action: verify and merge WP13 (worktree ../fen-and-flask-wt/wp13, branch wp/13-light), update the save sentence in specs/content.md, browser gate (fps at least 55 in the visible pane), ship v0.4.0, then stop for the user's look gate.
+Phase: 5 (M3 look gate 1: v0.4.0 shipped, waiting for the user's answer)   Size: M   Milestone: M3 lantern light (art)   Updated: 2026-12-31
+Next action: wait for the user's answer to look gate 1 (does the lit shop match the target, does it run smoothly on their PC) and to the prompt-visibility question. Yes -> dispatch WP14 (worktree ../fen-and-flask-wt/wp14, branch wp/14-art-interior; the worker creates art/.venv). Remarks -> a light tuning job first.
 
 Idea: a cozy top-down pixel game where you run a potion stall at the edge of a marsh: gather, brew, sell at your own prices, sleep, buy more land.
 
@@ -33,7 +33,7 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 | WP16 Outdoor marsh (v0.4.3) | todo | subagent | opus high | | | |
 | WP15 Characters (v0.4.2) | todo | subagent | opus high | | | look gate after it: keep or switch to generated characters |
 | WP14 Art pipeline + shop interior (v0.4.1) | todo | subagent | opus high | | | worker creates art/.venv (pip install pillow==13.0.0) |
-| WP13 Light and atmosphere (v0.4.0) | running | subagent | opus high | | wp/13-light | look gate after it: matches the target, fps on the user's PC |
+| WP13 Light and atmosphere (v0.4.0) | merged 3fd4765, shipped v0.4.0 | subagent | opus high | | wp/13-light | 306 tests; A/B 1.85, C 0.89, D 13.6 vs 47.6; front lantern radius 102, day door 96 (tuned); headless real GPU about 141 fps lit and unlit |
 | WP12 Look loop: npm run shot (no release) | merged e0b3139 | subagent | opus high | | wp/12-look-loop | 6 scenes ok in WebGL on the real GPU with no extra flag, about 30 s for all, leftovers 0 |
 | WP00 Foundation | merged | subagent | opus high | | wp/00-foundation | verify green (35 tests), browser: x 88 -> 178, no console error. CCRs accepted: clearLatches(latch), input/session.ts holds the loop |
 | WP01 Gathering and combat | merged | subagent | opus high | | wp/01-gathering | verify green (60 tests); browser: 19 nodes, 2 mudlets, swing breaks a reedclump and the reed lands in inventory, no console error. CCR accepted: pickup.landTime 0.3 s |
@@ -95,3 +95,5 @@ Idea: a cozy top-down pixel game where you run a potion stall at the edge of a m
 - 2026-12-29 The art study worktree and branch art/style-target are removed (merged on main).
 - 2026-12-31 WP12 notes for later WPs: the CLI takes the picture after a scenario's run() returns; helpers are in scripts/shot/stage.mjs; two runs of one scene differ by about 0.1 per channel (customer types can differ), so compare with a tolerance; headless fps (140-183) is no proof of the visible-window budget; never run shot without --no-build and verify at the same time (both write dist/).
 - 2026-12-31 Question for the user at a gate: in another game they found the interaction prompt at the bottom of the screen "barely visible". Fen & Flask shows its hint ("C RING UP") at the bottom centre. Moving it onto the object is a layout change, outside M3 as planned; ask whether to add it to WP17.
+- 2026-12-31 WP13 gate by the brain: verify green (306), shot all ok with and without light, a 0.3.4 save loads through CONTINUE under 0.4.0 in the pane, no console error, ?light=0 shows the old evening tint. NOT done: fps in a visible window (the session was not open in a window); the headless run on the real GPU reads about 141 fps lit and unlit. No separate critic agent was run; the brain looked at the pictures (art/ref/wp13_gate.png).
+- 2026-12-31 What WP13 cannot fix (WP14): back room reads red-brown not blue stone, hearth_glow is a hard-edged ring under a brewing cauldron, windows look like day in the evening, lantern cores are more neutral than the target (multiply clamps at white).
